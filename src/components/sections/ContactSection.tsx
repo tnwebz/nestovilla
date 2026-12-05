@@ -147,20 +147,13 @@ export function ContactSection() {
       aria-label="Contact Nestovilla"
       className="crumpled-paper relative w-full overflow-hidden py-20 text-[#352D25] sm:py-28 lg:py-32"
     >
-      {/* Top-right tropical palm frond */}
-      <svg
-        viewBox="0 0 180 180"
-        fill="none"
+      {/* Top-right vintage palm illustration */}
+      <img
+        src="/images/pattern (2).png"
+        alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute -right-4 -top-4 z-10 h-36 w-36 text-[#858A53]/70 sm:h-48 sm:w-48"
-      >
-        <path
-          d="M170 10 C125 45, 75 80, 25 115 M155 22 C110 25, 75 40, 42 62 M138 35 C95 55, 65 78, 36 105 M122 50 C105 88, 92 122, 84 156 M145 32 C142 74, 146 112, 158 148"
-          stroke="currentColor"
-          strokeWidth="6.5"
-          strokeLinecap="round"
-        />
-      </svg>
+        className="pointer-events-none absolute -right-8 -top-6 z-10 h-44 w-36 -rotate-[12deg] object-contain opacity-50 mix-blend-multiply sm:h-56 sm:w-44"
+      />
 
       {/* Subtle polaroid edge peeking from far left */}
       <div
@@ -265,7 +258,12 @@ export function ContactSection() {
           />
 
           {/* Hibiscus flower & leaves overlapping bottom-left of form card */}
-          <HibiscusIllustration className="absolute -bottom-10 -left-10 z-30 h-32 w-36 sm:-bottom-12 sm:-left-14 sm:h-40 sm:w-44" />
+          <img
+            src="/images/pattern (1).png"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-12 -left-10 z-30 h-36 w-36 object-contain mix-blend-multiply sm:-bottom-14 sm:-left-14 sm:h-44 sm:w-44"
+          />
 
           {/* Torn stationery card */}
           <div
@@ -332,6 +330,15 @@ export function ContactSection() {
                   className="w-full rounded-sm border border-[#E6D6BC] bg-[#F2E8D8]/45 px-4 py-2.5 font-serif-luxury text-sm text-[#352D25] placeholder:text-[#352D25]/65 focus:border-[#42452C] focus:outline-none"
                 />
                 <input
+                  id="contact-phone"
+                  name="phone"
+                  type="tel"
+                  required
+                  aria-label="Phone Number"
+                  placeholder="Phone Number"
+                  className="w-full rounded-sm border border-[#E6D6BC] bg-[#F2E8D8]/45 px-4 py-2.5 font-serif-luxury text-sm text-[#352D25] placeholder:text-[#352D25]/65 focus:border-[#42452C] focus:outline-none"
+                />
+                <input
                   id="contact-email"
                   name="email"
                   type="email"
@@ -340,38 +347,54 @@ export function ContactSection() {
                   placeholder="Email Address"
                   className="w-full rounded-sm border border-[#E6D6BC] bg-[#F2E8D8]/45 px-4 py-2.5 font-serif-luxury text-sm text-[#352D25] placeholder:text-[#352D25]/65 focus:border-[#42452C] focus:outline-none"
                 />
-                <input
-                  id="contact-phone"
-                  name="phone"
-                  type="tel"
-                  aria-label="Phone Number"
-                  placeholder="Phone Number"
-                  className="w-full rounded-sm border border-[#E6D6BC] bg-[#F2E8D8]/45 px-4 py-2.5 font-serif-luxury text-sm text-[#352D25] placeholder:text-[#352D25]/65 focus:border-[#42452C] focus:outline-none"
-                />
                 <select
-                  id="contact-enquiry"
-                  name="enquiry"
-                  aria-label="Your Enquiry"
+                  id="contact-stay-type"
+                  name="stayType"
+                  required
+                  aria-label="Type of Stay"
                   defaultValue=""
                   className="w-full rounded-sm border border-[#E6D6BC] bg-[#F2E8D8]/45 px-4 py-2.5 font-serif-luxury text-sm text-[#352D25] focus:border-[#42452C] focus:outline-none"
                 >
                   <option value="" disabled>
-                    Your Enquiry
+                    Type of Stay (Friends or Family)
                   </option>
-                  <option value="villa-buyout">Full Villa Buyout</option>
-                  <option value="weekend-retreat">Weekend Coastal Retreat</option>
-                  <option value="private-event">Private Celebration / Event</option>
-                  <option value="concierge">Concierge &amp; Experiences</option>
+                  <option value="family">Family Stay</option>
+                  <option value="friends">Friends Getaway</option>
+                  <option value="celebration">Private Celebration</option>
                 </select>
-                <textarea
-                  id="contact-message"
-                  name="message"
-                  rows={4}
-                  required
-                  aria-label="Message"
-                  placeholder="Message"
-                  className="w-full resize-y rounded-sm border border-[#E6D6BC] bg-[#F2E8D8]/45 px-4 py-2.5 font-serif-luxury text-sm text-[#352D25] placeholder:text-[#352D25]/65 focus:border-[#42452C] focus:outline-none"
-                />
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="contact-from-date"
+                      className="mb-1 block font-mono text-[10px] uppercase tracking-[0.18em] text-[#858A53]"
+                    >
+                      From Date
+                    </label>
+                    <input
+                      id="contact-from-date"
+                      name="fromDate"
+                      type="date"
+                      required
+                      className="w-full rounded-sm border border-[#E6D6BC] bg-[#F2E8D8]/45 px-3 py-2 font-serif-luxury text-sm text-[#352D25] focus:border-[#42452C] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="contact-to-date"
+                      className="mb-1 block font-mono text-[10px] uppercase tracking-[0.18em] text-[#858A53]"
+                    >
+                      To Date
+                    </label>
+                    <input
+                      id="contact-to-date"
+                      name="toDate"
+                      type="date"
+                      required
+                      className="w-full rounded-sm border border-[#E6D6BC] bg-[#F2E8D8]/45 px-3 py-2 font-serif-luxury text-sm text-[#352D25] focus:border-[#42452C] focus:outline-none"
+                    />
+                  </div>
+                </div>
 
                 <div className="pt-2 text-center">
                   <button

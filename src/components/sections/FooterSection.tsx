@@ -93,33 +93,13 @@ export function FooterSection() {
       aria-label="Nestovilla Footer"
       className="crumpled-paper-dark relative w-full overflow-hidden border-t border-[#42452C]/20 pt-16 text-[#352D25] shadow-[inset_0_12px_28px_rgba(53,45,37,0.08)] sm:pt-20"
     >
-      {/* Top-left botanical leaves */}
-      <svg
-        viewBox="0 0 160 120"
-        fill="none"
+      {/* Top-right vintage palm illustration */}
+      <img
+        src="/images/pattern (2).png"
+        alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute -left-3 -top-3 z-10 h-24 w-32 text-[#858A53]/75 sm:h-32 sm:w-40"
-      >
-        <path d="M8 8 C36 32, 68 58, 98 84" stroke="#42452C" strokeWidth="1.8" />
-        <ellipse cx="28" cy="24" rx="11" ry="4" transform="rotate(-35 28 24)" fill="currentColor" />
-        <ellipse cx="48" cy="40" rx="11" ry="4" transform="rotate(20 48 40)" fill="#42452C" opacity="0.85" />
-        <ellipse cx="64" cy="56" rx="10" ry="4" transform="rotate(-30 64 56)" fill="currentColor" />
-      </svg>
-
-      {/* Top-right palm frond */}
-      <svg
-        viewBox="0 0 160 120"
-        fill="none"
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-4 -top-2 z-10 h-28 w-36 text-[#858A53]/75 sm:h-36 sm:w-44"
-      >
-        <path
-          d="M150 10 C115 36, 78 60, 32 82 M138 22 C102 24, 68 32, 34 46 M124 34 C90 48, 62 68, 36 92"
-          stroke="currentColor"
-          strokeWidth="5.5"
-          strokeLinecap="round"
-        />
-      </svg>
+        className="pointer-events-none absolute -right-6 -top-4 z-10 h-36 w-28 -rotate-[8deg] object-contain opacity-50 mix-blend-multiply sm:h-44 sm:w-36"
+      />
 
       {/* Main Footer Content */}
       <div className="relative z-20 mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 pb-16 sm:px-10 lg:grid-cols-12 lg:px-12">

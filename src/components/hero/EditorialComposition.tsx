@@ -38,7 +38,7 @@ export function EditorialComposition({
           <div className="overflow-hidden">
             <h2
               data-gsap="word-escape"
-              className="font-editorial select-none font-extralight uppercase leading-[0.84] tracking-[-0.025em] text-[#E6D6BC]"
+              className="font-editorial select-none font-extralight uppercase leading-[0.84] tracking-[-0.025em] text-[#B39E80]"
               style={{ fontSize: "clamp(4.75rem, 13.2vw, 12.25rem)" }}
             >
               ESCAPE
@@ -48,7 +48,7 @@ export function EditorialComposition({
           <div className="-mt-[1.4vw] ml-[6.5vw] overflow-hidden">
             <p
               data-gsap="word-beyond"
-              className="font-editorial select-none font-light uppercase leading-[1.05] tracking-[0.14em] text-[#42452C]"
+              className="font-editorial select-none font-light uppercase leading-[1.05] tracking-[0.14em] text-[#352D25]"
               style={{ fontSize: "clamp(1.05rem, 2.35vw, 2.25rem)" }}
             >
               BEYOND THE EVERYDAY
@@ -72,7 +72,7 @@ export function EditorialComposition({
           <div className="mr-[3vw] overflow-hidden">
             <span
               data-gsap="word-discover"
-              className="font-editorial block select-none font-extralight uppercase leading-[0.88] tracking-[0.02em] text-[#E6D6BC]"
+              className="font-editorial block select-none font-extralight uppercase leading-[0.88] tracking-[0.02em] text-[#B39E80]"
               style={{ fontSize: "clamp(3.2rem, 8.2vw, 8.25rem)" }}
             >
               DISCOVER
@@ -82,7 +82,7 @@ export function EditorialComposition({
           <div className="-mt-[0.8vw] overflow-hidden">
             <p
               data-gsap="word-perfection"
-              className="font-editorial select-none font-extralight uppercase leading-[0.98] tracking-[0.05em] text-[#42452C]"
+              className="font-editorial select-none font-extralight uppercase leading-[0.98] tracking-[0.05em] text-[#352D25]"
               style={{ fontSize: "clamp(2.1rem, 5.1vw, 5.15rem)" }}
             >
               COASTAL PERFECTION.
@@ -106,7 +106,7 @@ export function EditorialComposition({
           <div className="overflow-hidden">
             <h2
               data-gsap="mobile-word-escape"
-              className="font-editorial select-none font-extralight uppercase leading-[0.84] tracking-[-0.02em] text-[#DFCBAF]"
+              className="font-editorial select-none font-extralight uppercase leading-[0.84] tracking-[-0.02em] text-[#B39E80]"
               style={{ fontSize: "clamp(3.75rem, 19vw, 5.5rem)" }}
             >
               ESCAPE
@@ -115,7 +115,7 @@ export function EditorialComposition({
           <div className="-mt-2.5 ml-2 overflow-hidden">
             <p
               data-gsap="mobile-word-beyond"
-              className="font-editorial select-none font-light uppercase tracking-[0.14em] text-[#42452C]"
+              className="font-editorial select-none font-light uppercase tracking-[0.14em] text-[#352D25]"
               style={{ fontSize: "clamp(0.85rem, 3.8vw, 1.1rem)" }}
             >
               BEYOND THE EVERYDAY
@@ -139,7 +139,7 @@ export function EditorialComposition({
           <div className="overflow-hidden">
             <span
               data-gsap="mobile-word-discover"
-              className="font-editorial block select-none font-extralight uppercase leading-[0.86] tracking-[0.02em] text-[#DFCBAF]"
+              className="font-editorial block select-none font-extralight uppercase leading-[0.86] tracking-[0.02em] text-[#B39E80]"
               style={{ fontSize: "clamp(3rem, 14.5vw, 4.25rem)" }}
             >
               DISCOVER
@@ -148,7 +148,7 @@ export function EditorialComposition({
           <div className="-mt-1.5 overflow-hidden">
             <p
               data-gsap="mobile-word-perfection"
-              className="font-editorial select-none font-extralight uppercase leading-[1.04] tracking-[0.05em] text-[#42452C]"
+              className="font-editorial select-none font-extralight uppercase leading-[1.04] tracking-[0.05em] text-[#352D25]"
               style={{ fontSize: "clamp(1.35rem, 6.1vw, 1.9rem)" }}
             >
               COASTAL PERFECTION.

@@ -61,13 +61,13 @@ export function ChatWithUsSection() {
 
           <div className="flex flex-wrap items-center justify-center gap-3.5 sm:gap-4">
             <a
-              href="https://wa.me/919876543210?text=Hello%20Nestovilla%2C%20I%20would%20like%20to%20enquire%20about%20a%20stay."
+              href="https://wa.me/919876543210?text=Hello%20Nestovilla%2C%20I%20would%20like%20to%20enquire%20about%20packages%20and%20pricing."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2.5 rounded-lg bg-[#25D366] px-6 py-3 font-serif-luxury text-sm font-medium tracking-[0.04em] text-white shadow-[0_8px_18px_rgba(37,211,102,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#1ebe5b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#42452C]"
             >
               <WhatsAppIcon className="h-4 w-4" />
-              <span>Chat on WhatsApp</span>
+              <span>Enquire Packages &amp; Price</span>
             </a>
 
             <a

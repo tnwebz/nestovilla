@@ -132,56 +132,21 @@ export function DiscoverSpacesSection() {
       aria-label="Discover the Spaces"
       className="crumpled-paper relative w-full overflow-hidden py-20 text-[#352D25] sm:py-28 lg:py-32"
     >
-      {/* Top-left botanical leaves & soft shadow */}
-      <svg
-        viewBox="0 0 180 180"
-        fill="none"
+      {/* Top-left vintage palm illustration */}
+      <img
+        src="/images/pattern (2).png"
+        alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute -left-4 -top-4 z-10 h-36 w-36 text-[#858A53]/75 sm:h-48 sm:w-48"
-      >
-        <path
-          d="M10 10 C45 48, 82 88, 118 126"
-          stroke="#42452C"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-        <path d="M32 32 C16 42, 12 58, 22 70 C36 62, 42 46, 32 32 Z" fill="currentColor" />
-        <path d="M52 54 C68 42, 86 44, 96 58 C82 68, 64 66, 52 54 Z" fill="#42452C" opacity="0.85" />
-        <path d="M68 72 C50 84, 46 104, 58 116 C72 106, 78 88, 68 72 Z" fill="currentColor" />
-        <path d="M90 96 C108 86, 126 92, 132 108 C116 116, 98 110, 90 96 Z" fill="currentColor" />
-      </svg>
+        className="pointer-events-none absolute -left-8 -top-6 z-10 h-44 w-32 rotate-[12deg] object-contain opacity-45 mix-blend-multiply sm:h-56 sm:w-40"
+      />
 
-      {/* Bottom-left coral hibiscus & leaves */}
-      <svg
-        viewBox="0 0 150 150"
-        fill="none"
+      {/* Bottom-right vintage palm illustration */}
+      <img
+        src="/images/pattern (2).png"
+        alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-4 -left-4 z-30 h-28 w-28 drop-shadow-[0_8px_14px_rgba(53,45,37,0.16)] sm:h-36 sm:w-36"
-      >
-        <path d="M58 84 C36 74, 18 82, 8 98 C28 104, 48 96, 58 84 Z" fill="#858A53" />
-        <path d="M74 92 C70 114, 78 132, 94 140 C98 120, 90 104, 74 92 Z" fill="#42452C" opacity="0.85" />
-        <path d="M84 84 C104 92, 126 88, 138 74 C120 66, 98 70, 84 84 Z" fill="#858A53" />
-        <path d="M66 64 C46 46, 48 26, 66 26 C82 26, 84 46, 66 64 Z" fill="#E07D60" />
-        <path d="M66 64 C38 60, 28 40, 42 28 C56 20, 64 44, 66 64 Z" fill="#EA9378" />
-        <path d="M66 64 C40 74, 36 94, 52 98 C68 100, 70 82, 66 64 Z" fill="#D66D52" />
-        <path d="M66 64 C80 84, 102 82, 102 64 C102 48, 84 48, 66 64 Z" fill="#EA9378" />
-        <circle cx="66" cy="62" r="5.5" fill="#A46B43" />
-      </svg>
-
-      {/* Bottom-right palm frond */}
-      <svg
-        viewBox="0 0 160 140"
-        fill="none"
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-4 -right-4 z-10 h-28 w-32 text-[#858A53]/75 sm:h-36 sm:w-44"
-      >
-        <path
-          d="M150 130 C115 100, 75 75, 25 65 M138 118 C100 105, 65 104, 28 114 M126 108 C92 78, 62 56, 30 42 M132 114 C118 76, 114 44, 118 16"
-          stroke="currentColor"
-          strokeWidth="6"
-          strokeLinecap="round"
-        />
-      </svg>
+        className="pointer-events-none absolute -bottom-8 -right-6 z-10 h-44 w-32 -rotate-[10deg] object-contain opacity-50 mix-blend-multiply sm:h-56 sm:w-40"
+      />
 
       <div className="relative z-20 mx-auto max-w-6xl px-6 sm:px-10 lg:px-12">
         {/* ================= HEADER ================= */}

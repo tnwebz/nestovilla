@@ -187,38 +187,24 @@ export function AboutUsSection() {
       aria-label="About Nestovilla"
       className="crumpled-paper relative w-full overflow-hidden py-20 text-[#352D25] sm:py-28 lg:py-32"
     >
-      {/* Subtle palm shadow in lower-right corner */}
-      <svg
-        viewBox="0 0 320 260"
-        fill="none"
+      {/* Subtle vintage palm print in lower-right corner */}
+      <img
+        src="/images/pattern (2).png"
+        alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-6 -right-8 h-52 w-64 text-[#352D25]/[0.07] sm:h-72 sm:w-80"
-      >
-        <path
-          d="M280 250 C240 190, 190 140, 110 100 M240 200 C180 185, 130 195, 80 220 M215 170 C150 145, 95 140, 40 155 M190 145 C135 105, 85 85, 25 85 M160 125 C120 75, 90 45, 55 15"
-          stroke="currentColor"
-          strokeWidth="16"
-          strokeLinecap="round"
-        />
-      </svg>
+        className="pointer-events-none absolute -bottom-8 -right-6 h-56 w-44 object-contain opacity-25 mix-blend-multiply sm:h-72 sm:w-56"
+      />
 
       <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-16 px-6 sm:px-10 lg:grid-cols-12 lg:gap-10 lg:px-12">
         {/* ================= LEFT & CENTER SCRAPBOOK COLLAGE ================= */}
         <div className="relative mx-auto h-[470px] w-full max-w-[560px] sm:h-[540px] lg:col-span-7 lg:h-[580px] lg:max-w-none">
-          {/* Tropical palm leaves peeking from left edge */}
-          <svg
-            viewBox="0 0 120 200"
-            fill="none"
+          {/* Hibiscus & leaves peeking from left edge */}
+          <img
+            src="/images/pattern (1).png"
+            alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute -left-6 top-28 z-0 h-44 w-28 text-[#858A53]/55 sm:-left-8 sm:top-32 sm:h-52"
-          >
-            <path
-              d="M110 140 C75 115, 45 75, 18 25 M105 142 C65 130, 35 110, 8 82 M108 145 C68 150, 38 148, 6 135 M108 148 C72 168, 42 182, 16 188"
-              stroke="currentColor"
-              strokeWidth="8"
-              strokeLinecap="round"
-            />
-          </svg>
+            className="pointer-events-none absolute -left-8 top-24 z-0 h-36 w-36 -rotate-[12deg] object-contain opacity-90 mix-blend-multiply sm:-left-10 sm:top-28 sm:h-44 sm:w-44"
+          />
 
           {/* Subtle vintage postcard peeking behind the right edge of center card */}
           <div
@@ -330,8 +316,12 @@ export function AboutUsSection() {
           {/* Lower-left ECR Chennai location stamp */}
           <EcrLocationStamp className="absolute bottom-[13%] left-[1%] z-40 -rotate-[7deg] sm:bottom-[15%] sm:left-[2%]" />
 
-          {/* Tropical finch perched near lower-left of lounge photo */}
-          <TropicalBirdIllustration className="absolute bottom-[1%] left-[16%] z-50 h-24 w-28 sm:bottom-[2%] sm:left-[18%] sm:h-28 sm:w-32" />
+          {/* Nestovilla crest logo near lower-left of lounge photo */}
+          <img
+            src="/images/logo.png"
+            alt="Nestovilla Crest"
+            className="pointer-events-none absolute bottom-[0%] left-[15%] z-50 h-28 w-28 object-contain mix-blend-multiply sm:bottom-[1%] sm:left-[17%] sm:h-32 sm:w-32"
+          />
         </div>
 
         {/* ================= RIGHT EDITORIAL CONTENT GROUP ================= */}

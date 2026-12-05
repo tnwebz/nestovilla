@@ -58,35 +58,21 @@ export function HeroNavigation({ onBookNowClick }: HeroNavigationProps) {
             }}
           />
 
-          {/* Top-left botanical leaves & coral hibiscus */}
-          <svg
-            viewBox="0 0 90 90"
-            fill="none"
+          {/* Top-left coral hibiscus & leaves */}
+          <img
+            src="/images/pattern (1).png"
+            alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute -left-3 -top-2 z-30 hidden h-16 w-16 drop-shadow-[0_4px_8px_rgba(53,45,37,0.16)] sm:block"
-          >
-            <path d="M12 10 C22 24, 30 38, 36 52" stroke="#42452C" strokeWidth="1.5" />
-            <ellipse cx="26" cy="20" rx="10" ry="4" transform="rotate(-28 26 20)" fill="#858A53" />
-            <ellipse cx="38" cy="30" rx="9" ry="3.5" transform="rotate(18 38 30)" fill="#42452C" opacity="0.85" />
-            <path d="M22 48 C10 38, 12 24, 24 24 C34 24, 34 38, 22 48 Z" fill="#E07D60" />
-            <path d="M22 48 C6 44, 4 30, 14 24 C22 20, 26 36, 22 48 Z" fill="#EA9378" />
-            <path d="M22 48 C10 58, 14 70, 26 68 C34 66, 32 54, 22 48 Z" fill="#D66D52" />
-            <path d="M22 48 C34 60, 46 56, 44 44 C42 34, 30 36, 22 48 Z" fill="#EA9378" />
-            <circle cx="22" cy="46" r="3.5" fill="#A46B43" />
-          </svg>
+            className="pointer-events-none absolute -left-4 -top-3 z-30 hidden h-16 w-16 object-contain mix-blend-multiply sm:block"
+          />
 
-          {/* Top-right botanical leaves */}
-          <svg
-            viewBox="0 0 80 60"
-            fill="none"
+          {/* Top-right vintage palm illustration */}
+          <img
+            src="/images/pattern (2).png"
+            alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute -right-2 -top-2 z-30 hidden h-14 w-16 text-[#858A53]/85 sm:block"
-          >
-            <path d="M72 6 C54 18, 38 30, 22 42" stroke="#42452C" strokeWidth="1.4" />
-            <ellipse cx="48" cy="18" rx="9" ry="3.5" transform="rotate(-32 48 18)" fill="currentColor" />
-            <ellipse cx="56" cy="30" rx="9" ry="3.5" transform="rotate(24 56 30)" fill="#42452C" opacity="0.85" />
-            <ellipse cx="32" cy="32" rx="8" ry="3.2" transform="rotate(-24 32 32)" fill="currentColor" />
-          </svg>
+            className="pointer-events-none absolute -right-3 -top-3 z-30 hidden h-16 w-14 -rotate-[12deg] object-contain opacity-75 mix-blend-multiply sm:block"
+          />
 
           {/* Torn-paper ribbon container */}
           <div
