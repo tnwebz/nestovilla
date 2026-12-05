@@ -30,21 +30,22 @@ export function ChatWithUsSection() {
     <section
       id="chat-with-us"
       aria-label="Chat with Nestovilla"
-      className="crumpled-paper relative w-full overflow-hidden py-10 text-[#352D25] sm:py-14"
+      className="crumpled-paper relative w-full overflow-hidden py-8 text-[#352D25] sm:py-10"
     >
-      <div className="mx-auto max-w-4xl px-6 sm:px-10">
+      <div
+        className="stationery-card relative w-full shadow-[0_14px_32px_rgba(53,45,37,0.12)]"
+        style={{
+          clipPath:
+            "polygon(0% 4%, 8% 0%, 18% 5%, 30% 1%, 44% 5%, 58% 0%, 72% 4%, 86% 1%, 96% 5%, 100% 2%, 100% 96%, 91% 100%, 78% 95%, 64% 99%, 49% 95%, 35% 100%, 20% 95%, 8% 99%, 0% 96%)",
+        }}
+      >
+        {/* Masking tape strip */}
         <div
-          className="stationery-card relative flex flex-col items-center justify-between gap-6 px-7 py-8 text-center shadow-[0_14px_32px_rgba(53,45,37,0.12)] sm:px-10 sm:py-9 md:flex-row md:text-left"
-          style={{
-            clipPath:
-              "polygon(0% 2%, 14% 0%, 34% 2.5%, 56% 0%, 78% 2%, 100% 0.5%, 99.4% 48%, 100% 98%, 82% 99.5%, 56% 97.5%, 30% 100%, 6% 98%, 0% 99.5%, 0.6% 50%)",
-          }}
-        >
-          {/* Masking tape strip */}
-          <div
-            aria-hidden="true"
-            className="masking-tape pointer-events-none absolute -top-3 left-1/2 z-20 h-6 w-24 -translate-x-1/2 -rotate-[2deg]"
-          />
+          aria-hidden="true"
+          className="masking-tape pointer-events-none absolute -top-2.5 left-1/2 z-20 h-6 w-24 -translate-x-1/2 -rotate-[2deg]"
+        />
+
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-6 py-9 text-center sm:px-10 sm:py-10 md:flex-row md:text-left lg:px-12">
 
           <div>
             <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#A46B43]">

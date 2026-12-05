@@ -194,6 +194,48 @@ export function HeroCarousel({
     return () => stage.removeEventListener("wheel", onWheel);
   }, [go, index, last]);
 
+  // Mobile vertical touch scroll-chaining: matches desktop wheel behavior when
+  // the section is snapped/centered in the viewport, then hands scroll back to the page.
+  React.useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    let startY = 0;
+    let startX = 0;
+    let handled = false;
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      startY = e.touches[0]!.clientY;
+      startX = e.touches[0]!.clientX;
+      handled = false;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length !== 1 || handled) return;
+      const rect = stage.getBoundingClientRect();
+      const inFocus = Math.abs(rect.top) <= 90;
+      if (!inFocus) return;
+
+      const dy = startY - e.touches[0]!.clientY; // positive = scrolling down
+      const dx = startX - e.touches[0]!.clientX;
+      if (Math.abs(dy) < 28 || Math.abs(dx) > Math.abs(dy)) return;
+
+      const stuck = (dy > 0 && index === last) || (dy < 0 && index === 0);
+      if (stuck) return;
+
+      e.preventDefault();
+      handled = true;
+      go(index + Math.sign(dy));
+    };
+
+    stage.addEventListener("touchstart", onTouchStart, { passive: true });
+    stage.addEventListener("touchmove", onTouchMove, { passive: false });
+    return () => {
+      stage.removeEventListener("touchstart", onTouchStart);
+      stage.removeEventListener("touchmove", onTouchMove);
+    };
+  }, [go, index, last]);
+
   React.useEffect(() => {
     if (!autoplay || paused || dragging || items.length < 2) return;
     const id = window.setTimeout(
@@ -448,14 +490,34 @@ export function HeroCarousel({
         style={{
           left: pad,
           bottom: Math.max(14, box.h * 0.022),
-          width: box.w * RAIL,
+          width: Math.max(140, box.w * RAIL),
         }}
       >
         <div
-          className="flex justify-between font-mono tabular-nums opacity-80"
+          className="flex items-center justify-between font-mono tabular-nums opacity-90"
           style={{ fontSize: label }}
         >
           <span>{String(index + 1).padStart(2, "0")}</span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => go(index - 1)}
+              disabled={index === 0}
+              aria-label="Previous view"
+              className="px-1.5 py-0.5 transition-opacity hover:opacity-100 disabled:opacity-30"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              onClick={() => go(index + 1)}
+              disabled={index === last}
+              aria-label="Next view"
+              className="px-1.5 py-0.5 transition-opacity hover:opacity-100 disabled:opacity-30"
+            >
+              ›
+            </button>
+          </div>
           <span>{String(items.length).padStart(2, "0")}</span>
         </div>
         <div className="relative mt-2 h-px w-full bg-white/25">

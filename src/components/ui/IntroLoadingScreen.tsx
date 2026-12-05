@@ -6,10 +6,10 @@ import { usePathname } from "next/navigation";
 /**
  * Full-Screen Intro Loading Screen
  * - Plays ONCE on `/` (home) during initial entry or full browser refresh.
- * - Uses `/images/loading-mobile.mp4` on mobile (< 768px) and
+ * - Uses `/images/loading-mobile.mp4` on mobile (<= 767px) and
  *   `/images/loading-screen.mp4` on desktop (>= 768px).
- * - Resets scroll position to top (`0, 0`) so once the intro completes,
- *   the Hero section is always shown first.
+ * - Explicitly sets `muted` and `playsinline` DOM attributes before `play()`
+ *   to avoid React's SSR `muted` attribute bug on mobile browsers.
  */
 export function IntroLoadingScreen() {
   const pathname = usePathname();
@@ -26,7 +26,6 @@ export function IntroLoadingScreen() {
     setPhase((prev) => (prev === "playing" ? "fading" : prev));
   };
 
-  // Determine desktop vs mobile video once on client mount before rendering <video>
   useEffect(() => {
     if (pathname !== "/") {
       setPhase("done");
@@ -38,13 +37,14 @@ export function IntroLoadingScreen() {
       return;
     }
 
-    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    const isMobile =
+      window.innerWidth <= 767 ||
+      window.matchMedia("(max-width: 767px)").matches;
     setVideoSrc(
       isMobile ? "/images/loading-mobile.mp4" : "/images/loading-screen.mp4"
     );
   }, [pathname]);
 
-  // Lock scroll & enforce safety fallback while intro is active
   useEffect(() => {
     if (pathname !== "/" || phase === "done") return;
 
@@ -66,18 +66,29 @@ export function IntroLoadingScreen() {
     };
   }, [phase, pathname]);
 
-  // Trigger playback once <video> mounts with its resolved src
   useEffect(() => {
     if (!videoSrc || phase !== "playing") return;
     const video = videoRef.current;
     if (!video) return;
 
+    // Ensure mobile browsers see muted + playsinline attributes before play()
+    video.defaultMuted = true;
+    video.muted = true;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+
     const playPromise = video.play();
     if (playPromise !== undefined) {
       playPromise.catch((err: DOMException) => {
-        // Only dismiss if browser strictly blocks autoplay (ignore AbortError)
         if (err?.name === "NotAllowedError") {
-          startFadeOut();
+          // Retry muted playback once on next frame before giving up
+          requestAnimationFrame(() => {
+            video.muted = true;
+            video.play().catch(() => {
+              startFadeOut();
+            });
+          });
         }
       });
     }

@@ -332,8 +332,8 @@ export function LuxuryHero() {
             scrollTrigger: {
               trigger: root,
               start: "top top",
-              end: "+=3200",
-              scrub: 1,
+              end: "+=1400",
+              scrub: 0.6,
               pin: true,
               anticipatePin: 1,
             },
