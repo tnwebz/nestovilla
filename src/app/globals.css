@@ -1,26 +1,125 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Warm Organic Luxury Palette */
+  --nv-beige: #f2e8d8;
+  --nv-cream: #faf5eb;
+  --nv-olive: #42452c;
+  --nv-botanical: #858a53;
+  --nv-terracotta: #a46b43;
+  --nv-walnut: #352d25;
+  --nv-sand: #e6d6bc;
+
+  /* Dynamic navigation & chrome variables animated by GSAP */
+  --nav-ink: #faf5eb;
+  --nav-muted: rgba(250, 245, 235, 0.78);
+  --nav-border: rgba(250, 245, 235, 0.45);
+  --nav-pill-bg: rgba(250, 245, 235, 0.12);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--nv-beige);
+  --color-foreground: var(--nv-walnut);
+  --font-sans: "Neue Haas Grotesk Light", "Helvetica Neue Light", var(--font-work-sans), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--nv-beige);
+  color: var(--nv-walnut);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+.font-editorial {
+  font-family: "Neue Haas Grotesk Light", "Helvetica Neue Light", var(--font-work-sans), var(--font-inter), sans-serif;
+}
+
+.font-handwritten {
+  font-family: var(--font-handwritten), cursive;
+}
+
+.font-serif-luxury {
+  font-family: var(--font-serif-luxury), Georgia, serif;
+}
+
+/* Realistic crumpled light beige paper texture (#F2E8D8) */
+.crumpled-paper {
+  background-color: #f2e8d8;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='5' seed='12' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23faf5eb' surfaceScale='2.4'%3E%3CfeDistantLight azimuth='45' elevation='62'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23paper)' opacity='0.34'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23grain)' opacity='0.07'/%3E%3C/svg%3E");
+  background-blend-mode: multiply, multiply;
+}
+
+/* Deeper toasted natural sand paper texture for Footer contrast (#E0D0B4) */
+.crumpled-paper-dark {
+  background-color: #e0d0b4;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cfilter id='paperDark'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='5' seed='18' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23f2e8d8' surfaceScale='2.4'%3E%3CfeDistantLight azimuth='45' elevation='62'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23paperDark)' opacity='0.38'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='grainDark'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23grainDark)' opacity='0.09'/%3E%3C/svg%3E");
+  background-blend-mode: multiply, multiply;
+}
+
+/* Soft cream stationery card texture (#FAF5EB) */
+.stationery-card {
+  background-color: #faf5eb;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='cardGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23cardGrain)' opacity='0.055'/%3E%3C/svg%3E");
+}
+
+/* Textured masking tape strip */
+.masking-tape {
+  background-color: rgba(230, 214, 188, 0.78);
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.14) 0px,
+    rgba(255, 255, 255, 0.14) 2px,
+    transparent 2px,
+    transparent 5px
+  );
+  box-shadow: 0 2px 6px rgba(53, 45, 37, 0.12);
+  backdrop-filter: blur(1px);
+}
+
+/* Smooth GPU-friendly clip-path and transform hints */
+.will-change-clip {
+  will-change: clip-path, transform, opacity;
+}
+
+/* Editorial typography mask container */
+.text-mask {
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: top;
+}
+
+/* Marquee infinite scroll animations */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-100% - var(--gap, 1.5rem)));
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.animate-marquee {
+  animation: marquee var(--duration, 32s) linear infinite;
+}
+
+.animate-marquee-reverse {
+  animation: marquee var(--duration, 32s) linear infinite reverse;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

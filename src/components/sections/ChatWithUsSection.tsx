@@ -1,0 +1,84 @@
+"use client";
+
+import React from "react";
+import { Phone } from "lucide-react";
+
+function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+      <path d="M9.5 9.5c.3 1.8 2.2 3.7 4 4l1.2-1.2a.7.7 0 0 1 .8-.1l1.5.7a.7.7 0 0 1 .4.8c-.2 1-1.2 1.7-2.2 1.7-3.4 0-6.2-2.8-6.2-6.2 0-1 .7-2 1.7-2.2a.7.7 0 0 1 .8.4l.7 1.5a.7.7 0 0 1-.1.8L9.5 9.5z" />
+    </svg>
+  );
+}
+
+/**
+ * Compact "Chat With Us" Quick-Connect Strip
+ * Placed between Guest Reviews and Contact, featuring WhatsApp & Phone Call buttons.
+ */
+export function ChatWithUsSection() {
+  return (
+    <section
+      id="chat-with-us"
+      aria-label="Chat with Nestovilla"
+      className="crumpled-paper relative w-full overflow-hidden py-10 text-[#352D25] sm:py-14"
+    >
+      <div className="mx-auto max-w-4xl px-6 sm:px-10">
+        <div
+          className="stationery-card relative flex flex-col items-center justify-between gap-6 px-7 py-8 text-center shadow-[0_14px_32px_rgba(53,45,37,0.12)] sm:px-10 sm:py-9 md:flex-row md:text-left"
+          style={{
+            clipPath:
+              "polygon(0% 2%, 14% 0%, 34% 2.5%, 56% 0%, 78% 2%, 100% 0.5%, 99.4% 48%, 100% 98%, 82% 99.5%, 56% 97.5%, 30% 100%, 6% 98%, 0% 99.5%, 0.6% 50%)",
+          }}
+        >
+          {/* Masking tape strip */}
+          <div
+            aria-hidden="true"
+            className="masking-tape pointer-events-none absolute -top-3 left-1/2 z-20 h-6 w-24 -translate-x-1/2 -rotate-[2deg]"
+          />
+
+          <div>
+            <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#A46B43]">
+              DIRECT CONCIERGE
+            </span>
+            <h2 className="mt-1 font-handwritten text-4xl leading-none text-[#42452C] sm:text-5xl">
+              Chat With Us
+            </h2>
+            <p className="mt-2 font-serif-luxury text-sm text-[#352D25]/80 sm:text-base">
+              Prefer an instant conversation? Reach our ECR villa host directly.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-3.5 sm:gap-4">
+            <a
+              href="https://wa.me/919876543210?text=Hello%20Nestovilla%2C%20I%20would%20like%20to%20enquire%20about%20a%20stay."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2.5 rounded-lg bg-[#25D366] px-6 py-3 font-serif-luxury text-sm font-medium tracking-[0.04em] text-white shadow-[0_8px_18px_rgba(37,211,102,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#1ebe5b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#42452C]"
+            >
+              <WhatsAppIcon className="h-4 w-4" />
+              <span>Chat on WhatsApp</span>
+            </a>
+
+            <a
+              href="tel:+919876543210"
+              className="inline-flex items-center gap-2.5 rounded-lg bg-[#42452C] px-6 py-3 font-serif-luxury text-sm tracking-[0.04em] text-[#FAF5EB] shadow-[0_8px_18px_rgba(66,69,44,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#A46B43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#42452C]"
+            >
+              <Phone className="h-4 w-4 stroke-[1.5]" aria-hidden="true" />
+              <span>Call Us Now</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
