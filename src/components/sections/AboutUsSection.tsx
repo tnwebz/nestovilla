@@ -2,6 +2,8 @@
 
 import React from "react";
 import { ArrowRight } from "lucide-react";
+import { useCms } from "@/context/CmsContext";
+import { AdminImageButton, EditableText } from "@/components/admin/AdminControls";
 
 /**
  * Reusable textured masking tape strip
@@ -27,11 +29,13 @@ function TapedVillaPhoto({
   alt,
   className = "",
   tapeClassName = "",
+  onImageUploaded,
 }: {
   src: string;
   alt: string;
   className?: string;
   tapeClassName?: string;
+  onImageUploaded?: (url: string) => void;
 }) {
   return (
     <div
@@ -40,6 +44,12 @@ function TapedVillaPhoto({
       <MaskingTape
         className={`absolute -top-3.5 left-1/2 z-20 -translate-x-1/2 ${tapeClassName}`}
       />
+      {onImageUploaded && (
+        <AdminImageButton
+          onUploaded={onImageUploaded}
+          className="absolute right-3 top-3 z-30"
+        />
+      )}
       <div className="relative h-full w-full overflow-hidden bg-[#E6D6BC]">
         <img
           src={src}
@@ -181,6 +191,15 @@ function TropicalBirdIllustration({ className = "" }: { className?: string }) {
  * Uses the Warm Organic Luxury palette (#F2E8D8, #FAF5EB, #42452C, #858A53, #A46B43, #352D25, #E6D6BC).
  */
 export function AboutUsSection() {
+  const { content, updateContent } = useCms();
+  const about = content.about;
+
+  const setAboutField = (field: keyof typeof about, value: string) =>
+    updateContent((prev) => ({
+      ...prev,
+      about: { ...prev.about, [field]: value },
+    }));
+
   return (
     <section
       id="about-us"
@@ -230,8 +249,9 @@ export function AboutUsSection() {
 
           {/* Left main taped villa photo (z-30 so it stays clearly visible) */}
           <TapedVillaPhoto
-            src="/images/drive-download-20261204T090424Z-1-001/resort-img (28).JPG"
+            src={about.leftPhoto}
             alt="Nestovilla coastal villa facade and tropical garden on ECR"
+            onImageUploaded={(url) => setAboutField("leftPhoto", url)}
             className="absolute left-[0%] top-[8%] z-30 h-[245px] w-[205px] -rotate-[4deg] sm:left-[1%] sm:h-[305px] sm:w-[255px]"
             tapeClassName="-rotate-[2deg]"
           />
@@ -284,11 +304,11 @@ export function AboutUsSection() {
             </div>
 
             <p className="mt-6 text-center font-handwritten text-2xl leading-snug text-[#42452C] sm:mt-8 sm:text-[1.75rem]">
-              Home away
-              <br />
-              from home
-              <br />
-              on ECR ♡
+              <EditableText
+                value={about.noteText}
+                multiline
+                onChange={(v) => setAboutField("noteText", v)}
+              />
             </p>
             <svg
               viewBox="0 0 110 12"
@@ -307,8 +327,9 @@ export function AboutUsSection() {
 
           {/* Lower-center overlapping lounge photo */}
           <TapedVillaPhoto
-            src="/images/drive-download-20261204T090424Z-1-001/resort-img (23).JPG"
+            src={about.rightPhoto}
             alt="Shaded stone-column veranda at Nestovilla"
+            onImageUploaded={(url) => setAboutField("rightPhoto", url)}
             className="absolute bottom-[4%] left-[29%] z-40 h-[185px] w-[225px] rotate-[4.5deg] sm:bottom-[5%] sm:left-[31%] sm:h-[220px] sm:w-[275px]"
             tapeClassName="rotate-[5deg]"
           />
@@ -330,16 +351,21 @@ export function AboutUsSection() {
           <div className="flex w-full max-w-xs items-center gap-4">
             <span className="h-px flex-1 bg-[#42452C]/35" aria-hidden="true" />
             <span className="masking-tape px-4 py-1 text-[11px] font-medium uppercase tracking-[0.26em] text-[#42452C]">
-              ABOUT US
+              <EditableText
+                value={about.label}
+                onChange={(v) => setAboutField("label", v)}
+              />
             </span>
             <span className="h-px flex-1 bg-[#42452C]/35" aria-hidden="true" />
           </div>
 
           {/* Expressive handwritten signature-style heading */}
           <h2 className="mt-6 font-handwritten text-5xl leading-[0.94] text-[#42452C] sm:text-6xl lg:text-[4.25rem]">
-            Come, make
-            <br />
-            yourself at home.
+            <EditableText
+              value={about.heading}
+              multiline
+              onChange={(v) => setAboutField("heading", v)}
+            />
           </h2>
 
           {/* Hand-drawn olive underline */}
@@ -359,17 +385,24 @@ export function AboutUsSection() {
 
           {/* Body paragraph with vertical botanical rule */}
           <p className="mt-6 max-w-md border-l-2 border-[#858A53]/65 pl-5 font-serif-luxury text-base leading-relaxed text-[#352D25] sm:text-lg">
-            Nestovilla is a private luxury villa on ECR, Chennai, crafted for
-            guests who seek privacy, comfort, and the true warmth of coastal
-            living.
+            <EditableText
+              value={about.paragraph}
+              multiline
+              onChange={(v) => setAboutField("paragraph", v)}
+            />
           </p>
 
           {/* CTA Button */}
           <a
-            href="#top"
+            href="#villa-views"
             className="mt-8 inline-flex items-center gap-3 rounded-lg bg-[#42452C] px-7 py-3.5 text-sm font-light tracking-[0.06em] text-[#FAF5EB] shadow-[0_10px_24px_rgba(66,69,44,0.22)] transition-all duration-300 hover:bg-[#A46B43] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#42452C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F2E8D8]"
           >
-            <span>Discover our story</span>
+            <span>
+              <EditableText
+                value={about.ctaText}
+                onChange={(v) => setAboutField("ctaText", v)}
+              />
+            </span>
             <ArrowRight className="h-4 w-4 stroke-[1.5]" aria-hidden="true" />
           </a>
         </div>

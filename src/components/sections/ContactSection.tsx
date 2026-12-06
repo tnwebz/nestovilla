@@ -1,83 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowUpRight, Check, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Check, Mail, MapPin, Phone, Plus, Trash2 } from "lucide-react";
+import { useCms } from "@/context/CmsContext";
+import { EditableText } from "@/components/admin/AdminControls";
 
-/**
- * Tropical hibiscus flower & olive leaves illustration overlapping the form card's bottom-left
- */
-function HibiscusIllustration({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 160 150"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      className={`pointer-events-none drop-shadow-[0_8px_14px_rgba(53,45,37,0.16)] ${className}`}
-    >
-      {/* Botanical leaves */}
-      <path
-        d="M68 88 C45 78, 22 86, 12 104 C34 108, 56 102, 68 88 Z"
-        fill="#858A53"
-      />
-      <path
-        d="M72 94 C54 110, 46 128, 52 144 C70 132, 76 112, 72 94 Z"
-        fill="#42452C"
-        opacity="0.88"
-      />
-      <path
-        d="M84 94 C78 116, 86 134, 102 144 C106 124, 98 106, 84 94 Z"
-        fill="#858A53"
-      />
-      <path
-        d="M92 86 C112 96, 134 94, 150 82 C132 72, 110 74, 92 86 Z"
-        fill="#42452C"
-        opacity="0.85"
-      />
-      <path
-        d="M84 48 C96 30, 110 18, 124 14 C118 32, 104 46, 84 48 Z"
-        fill="#858A53"
-      />
-
-      {/* Coral-terracotta hibiscus petals */}
-      <path
-        d="M74 62 C52 44, 54 22, 74 22 C90 22, 92 44, 74 62 Z"
-        fill="#E07D60"
-      />
-      <path
-        d="M74 62 C44 58, 34 38, 48 26 C62 18, 72 42, 74 62 Z"
-        fill="#EA9378"
-      />
-      <path
-        d="M74 62 C46 72, 42 94, 58 98 C74 100, 78 80, 74 62 Z"
-        fill="#D66D52"
-      />
-      <path
-        d="M74 62 C88 84, 112 82, 112 64 C112 48, 92 48, 74 62 Z"
-        fill="#EA9378"
-      />
-      <path
-        d="M74 62 C94 46, 112 30, 96 18 C82 10, 74 36, 74 62 Z"
-        fill="#E07D60"
-      />
-
-      {/* Center stamen */}
-      <circle cx="74" cy="60" r="6" fill="#A46B43" />
-      <path
-        d="M74 60 L60 44"
-        stroke="#FAF5EB"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <circle cx="59" cy="43" r="2.5" fill="#E5A93B" />
-      <circle cx="63" cy="40" r="2" fill="#E5A93B" />
-    </svg>
-  );
-}
-
-/**
- * Coastal lighthouse & shoreline pen-and-ink sketch in bottom-right corner
- */
 function CoastalLighthouseSketch({ className = "" }: { className?: string }) {
   return (
     <svg
@@ -87,19 +14,16 @@ function CoastalLighthouseSketch({ className = "" }: { className?: string }) {
       aria-hidden="true"
       className={`pointer-events-none text-[#42452C]/40 ${className}`}
     >
-      {/* Horizon & gentle sea ripples */}
       <path
         d="M0 104 H350 M40 110 H240 M90 115 H190"
         stroke="currentColor"
         strokeWidth="0.9"
       />
-      {/* Rocky headland */}
       <path
         d="M95 104 C120 92, 155 82, 195 86 C225 89, 255 76, 290 78 C318 80, 340 94, 352 104"
         stroke="currentColor"
         strokeWidth="1.2"
       />
-      {/* Cottage & lighthouse */}
       <rect x="275" y="64" width="22" height="14" stroke="currentColor" strokeWidth="1.1" />
       <path d="M272 64 L286 55 L300 64" stroke="currentColor" strokeWidth="1.1" />
       <path
@@ -115,28 +39,85 @@ function CoastalLighthouseSketch({ className = "" }: { className?: string }) {
 
 /**
  * Handcrafted Scrapbook "Get In Touch / Let's Plan Your Stay!" Contact Section
- * Uses the Warm Organic Luxury palette (#F2E8D8, #FAF5EB, #42452C, #858A53, #A46B43, #352D25, #E6D6BC).
+ * Editable in On-Page Admin Mode.
  */
 export function ContactSection() {
+  const { content, isAdmin, updateContent } = useCms();
   const [submitted, setSubmitted] = useState(false);
+  const c = content.contact;
+
+  const setField = (field: keyof typeof c, value: string) =>
+    updateContent((prev) => {
+      const next = { ...prev.contact, [field]: value };
+      if (field === "phoneDisplay") {
+        next.phoneHref = `tel:${value.replace(/[^\d+]/g, "")}`;
+      }
+      if (field === "secondaryPhoneDisplay") {
+        next.secondaryPhoneHref = `tel:${value.replace(/[^\d+]/g, "")}`;
+      }
+      return {
+        ...prev,
+        contact: next,
+      };
+    });
+
+  const handleAddSecondPhone = () => {
+    updateContent((prev) => ({
+      ...prev,
+      contact: {
+        ...prev.contact,
+        secondaryPhoneDisplay: "+91 75588 15027",
+        secondaryPhoneHref: "tel:+917558815027",
+      },
+    }));
+  };
+
+  const handleRemoveSecondPhone = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    updateContent((prev) => ({
+      ...prev,
+      contact: {
+        ...prev.contact,
+        secondaryPhoneDisplay: "",
+        secondaryPhoneHref: "",
+      },
+    }));
+  };
 
   const contactItems = [
     {
       icon: Phone,
-      label: "+91 98765 43210",
-      href: "tel:+919876543210",
+      label: c.phoneDisplay,
+      field: "phoneDisplay" as const,
+      href: c.phoneHref,
       rotate: "-rotate-[1deg]",
     },
+    ...(c.secondaryPhoneDisplay
+      ? [
+          {
+            icon: Phone,
+            label: c.secondaryPhoneDisplay,
+            field: "secondaryPhoneDisplay" as const,
+            href:
+              c.secondaryPhoneHref ||
+              `tel:${c.secondaryPhoneDisplay.replace(/[^\d+]/g, "")}`,
+            rotate: "rotate-[0.8deg]",
+          },
+        ]
+      : []),
     {
       icon: Mail,
-      label: "hello@nestovilla.in",
-      href: "mailto:hello@nestovilla.in",
+      label: c.emailDisplay,
+      field: "emailDisplay" as const,
+      href: c.emailHref,
       rotate: "rotate-[0.6deg]",
     },
     {
       icon: MapPin,
-      label: "ECR, Chennai – 603104",
-      href: "#top",
+      label: c.addressDisplay,
+      field: "addressDisplay" as const,
+      href: "#location",
       rotate: "-rotate-[0.8deg]",
     },
   ];
@@ -147,7 +128,6 @@ export function ContactSection() {
       aria-label="Contact Nestovilla"
       className="crumpled-paper relative w-full overflow-hidden py-20 text-[#352D25] sm:py-28 lg:py-32"
     >
-      {/* Top-right vintage palm illustration */}
       <img
         src="/images/pattern (2).png"
         alt=""
@@ -155,7 +135,6 @@ export function ContactSection() {
         className="pointer-events-none absolute -right-8 -top-6 z-10 h-44 w-36 -rotate-[12deg] object-contain opacity-50 mix-blend-multiply sm:h-56 sm:w-44"
       />
 
-      {/* Subtle polaroid edge peeking from far left */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-8 bottom-24 hidden h-44 w-20 rotate-[6deg] bg-[#FAF5EB] p-2 shadow-[0_12px_28px_rgba(53,45,37,0.16)] xl:block"
@@ -163,26 +142,26 @@ export function ContactSection() {
         <div className="h-full w-full bg-[#E6D6BC]" />
       </div>
 
-      {/* Bottom-right coastal lighthouse pen-and-ink sketch */}
       <CoastalLighthouseSketch className="absolute bottom-0 right-4 z-0 h-24 w-72 sm:right-10 sm:h-28 sm:w-96" />
 
       <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-6 sm:px-10 lg:grid-cols-12 lg:gap-12 lg:px-12">
-        {/* ================= LEFT EDITORIAL & CONTACT STRIPS ================= */}
         <div className="flex flex-col items-start lg:col-span-6">
-          {/* "GET IN TOUCH" taped label */}
           <span className="masking-tape -rotate-[2deg] px-5 py-1.5 font-serif-luxury text-xs font-medium uppercase tracking-[0.22em] text-[#352D25]">
-            GET IN TOUCH
+            <EditableText
+              value={c.label}
+              onChange={(v) => setField("label", v)}
+            />
           </span>
 
-          {/* Expressive handwritten heading */}
           <div className="relative mt-5 -rotate-[3deg]">
             <h2 className="font-handwritten text-6xl leading-[0.88] text-[#42452C] sm:text-7xl lg:text-[5rem]">
-              Let&apos;s Plan
-              <br />
-              Your Stay!
+              <EditableText
+                value={c.heading}
+                multiline
+                onChange={(v) => setField("heading", v)}
+              />
             </h2>
 
-            {/* Little celebratory hand-drawn accent ticks */}
             <svg
               viewBox="0 0 36 32"
               fill="none"
@@ -197,7 +176,6 @@ export function ContactSection() {
               />
             </svg>
 
-            {/* Curved olive underline */}
             <svg
               viewBox="0 0 240 22"
               fill="none"
@@ -214,40 +192,66 @@ export function ContactSection() {
           </div>
 
           <p className="mt-6 max-w-md font-serif-luxury text-base leading-relaxed text-[#352D25] sm:text-lg">
-            Have a question, a special request or ready to book your getaway?
-            We&apos;d love to hear from you.
+            <EditableText
+              value={c.subtitle}
+              multiline
+              onChange={(v) => setField("subtitle", v)}
+            />
           </p>
 
-          {/* 3 stacked torn-paper contact strips */}
           <div className="mt-8 flex w-full max-w-xs flex-col gap-3.5 sm:max-w-sm">
             {contactItems.map((item) => {
               const Icon = item.icon;
               return (
                 <a
-                  key={item.label}
+                  key={item.field}
                   href={item.href}
-                  className={`stationery-card group flex items-center gap-4 px-5 py-3.5 text-[#352D25] shadow-[0_8px_20px_rgba(53,45,37,0.1)] transition-transform duration-300 hover:translate-x-1 ${item.rotate}`}
+                  className={`stationery-card group relative flex items-center justify-between gap-4 px-5 py-3.5 text-[#352D25] shadow-[0_8px_20px_rgba(53,45,37,0.1)] transition-transform duration-300 hover:translate-x-1 ${item.rotate}`}
                   style={{
                     clipPath:
                       "polygon(0% 4%, 22% 0%, 48% 5%, 78% 1%, 100% 6%, 98% 52%, 100% 96%, 72% 99%, 44% 94%, 18% 100%, 0% 95%, 2% 48%)",
                   }}
                 >
-                  <Icon
-                    className="h-4 w-4 shrink-0 stroke-[1.4] text-[#42452C] transition-colors group-hover:text-[#A46B43]"
-                    aria-hidden="true"
-                  />
-                  <span className="font-serif-luxury text-base tracking-[0.02em]">
-                    {item.label}
-                  </span>
+                  <div className="flex min-w-0 items-center gap-4">
+                    <Icon
+                      className="h-4 w-4 shrink-0 stroke-[1.4] text-[#42452C] transition-colors group-hover:text-[#A46B43]"
+                      aria-hidden="true"
+                    />
+                    <span className="font-serif-luxury text-base tracking-[0.02em]">
+                      <EditableText
+                        value={item.label}
+                        onChange={(v) => setField(item.field, v)}
+                      />
+                    </span>
+                  </div>
+                  {isAdmin && item.field === "secondaryPhoneDisplay" && (
+                    <button
+                      type="button"
+                      onClick={handleRemoveSecondPhone}
+                      aria-label="Remove second contact number"
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-600/90 text-white shadow-xs hover:bg-red-700"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  )}
                 </a>
               );
             })}
+
+            {isAdmin && !c.secondaryPhoneDisplay && (
+              <button
+                type="button"
+                onClick={handleAddSecondPhone}
+                className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#858A53] px-4 py-1.5 font-serif-luxury text-xs text-[#FAF5EB] shadow-md transition-colors hover:bg-[#42452C]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Add Contact Number</span>
+              </button>
+            )}
           </div>
         </div>
 
-        {/* ================= RIGHT TORN-PAPER MESSAGE CARD ================= */}
         <div className="relative mx-auto w-full max-w-md lg:col-span-6 lg:max-w-lg">
-          {/* Angled masking tape holding the top of the card */}
           <div
             aria-hidden="true"
             className="masking-tape pointer-events-none absolute -top-4 left-1/3 z-30 h-8 w-28 -rotate-[8deg]"
@@ -257,7 +261,6 @@ export function ContactSection() {
             }}
           />
 
-          {/* Hibiscus flower & leaves overlapping bottom-left of form card */}
           <img
             src="/images/pattern (1).png"
             alt=""
@@ -265,7 +268,6 @@ export function ContactSection() {
             className="pointer-events-none absolute -bottom-12 -left-10 z-30 h-36 w-36 object-contain mix-blend-multiply sm:-bottom-14 sm:-left-14 sm:h-44 sm:w-44"
           />
 
-          {/* Torn stationery card */}
           <div
             className="stationery-card relative z-20 px-7 pb-10 pt-10 shadow-[0_20px_48px_rgba(53,45,37,0.15)] sm:px-10 sm:pb-12 sm:pt-12"
             style={{
@@ -275,7 +277,10 @@ export function ContactSection() {
           >
             <div className="text-center">
               <h3 className="font-handwritten text-3xl text-[#42452C] sm:text-4xl">
-                Send us a Message
+                <EditableText
+                  value={c.formHeading}
+                  onChange={(v) => setField("formHeading", v)}
+                />
               </h3>
               <svg
                 viewBox="0 0 180 12"
@@ -399,7 +404,7 @@ export function ContactSection() {
                 <div className="pt-2 text-center">
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-2 rounded-md bg-[#42452C] px-9 py-3 font-serif-luxury text-sm tracking-[0.06em] text-[#FAF5EB] shadow-[0_8px_18px_rgba(66,69,44,0.22)] transition-all duration-300 hover:bg-[#A46B43] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#42452C]"
+                    className="inline-flex items-center justify-center gap-2 rounded-md bg-[#42452C] px-9 py-3 font-serif-luxury text-sm tracking-[0.06em] text-[#FAF5EB] shadow-[0_8px_18px_rgba(66,69,44,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#A46B43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#42452C]"
                   >
                     <span>Send Message</span>
                     <ArrowUpRight className="h-3.5 w-3.5 stroke-[1.5]" aria-hidden="true" />

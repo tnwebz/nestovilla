@@ -2,6 +2,8 @@
 
 import React from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
+import { useCms } from "@/context/CmsContext";
+import { EditableText } from "@/components/admin/AdminControls";
 
 function InstagramIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -59,30 +61,40 @@ function WhatsAppIcon({ className = "h-5 w-5" }: { className?: string }) {
 
 /**
  * Handcrafted Scrapbook Footer for Nestovilla (ECR, Chennai)
+ * All information & social links editable in On-Page Admin Mode.
  */
 export function FooterSection() {
+  const { content, isAdmin, updateContent } = useCms();
+  const f = content.footer;
+
+  const setField = (field: keyof typeof f, value: string) =>
+    updateContent((prev) => ({
+      ...prev,
+      footer: { ...prev.footer, [field]: value },
+    }));
+
   const socials = [
     {
       label: "WhatsApp",
-      href: "https://wa.me/919876543210",
+      href: f.whatsappUrl,
       icon: WhatsAppIcon,
       color: "text-[#42452C] hover:text-[#25D366]",
     },
     {
       label: "Instagram",
-      href: "https://instagram.com",
+      href: f.instagramUrl,
       icon: InstagramIcon,
       color: "text-[#A46B43] hover:text-[#42452C]",
     },
     {
       label: "Facebook",
-      href: "https://facebook.com",
+      href: f.facebookUrl,
       icon: FacebookIcon,
       color: "text-[#42452C] hover:text-[#A46B43]",
     },
     {
       label: "Email",
-      href: "mailto:hello@nestovilla.in",
+      href: f.emailHref,
       icon: Mail,
       color: "text-[#A46B43] hover:text-[#42452C]",
     },
@@ -93,7 +105,6 @@ export function FooterSection() {
       aria-label="Nestovilla Footer"
       className="crumpled-paper-dark relative w-full overflow-hidden border-t border-[#42452C]/20 pt-16 text-[#352D25] shadow-[inset_0_12px_28px_rgba(53,45,37,0.08)] sm:pt-20"
     >
-      {/* Top-right vintage palm illustration */}
       <img
         src="/images/pattern (2).png"
         alt=""
@@ -101,9 +112,7 @@ export function FooterSection() {
         className="pointer-events-none absolute -right-6 -top-4 z-10 h-36 w-28 -rotate-[8deg] object-contain opacity-50 mix-blend-multiply sm:h-44 sm:w-36"
       />
 
-      {/* Main Footer Content */}
       <div className="relative z-20 mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 pb-16 sm:px-10 lg:grid-cols-12 lg:px-12">
-        {/* Left: Brand Identity & Direct Contact */}
         <div className="lg:col-span-7">
           <div className="flex flex-wrap items-center gap-5">
             <img
@@ -114,7 +123,10 @@ export function FooterSection() {
             <div className="hidden h-16 w-px bg-[#42452C]/25 sm:block" />
             <div>
               <p className="font-serif-luxury text-3xl tracking-[0.06em] text-[#42452C] sm:text-4xl">
-                NESTOVILLA
+                <EditableText
+                  value={f.brandName}
+                  onChange={(v) => setField("brandName", v)}
+                />
               </p>
               <svg
                 viewBox="0 0 120 14"
@@ -130,14 +142,20 @@ export function FooterSection() {
                 />
               </svg>
               <p className="font-serif-luxury text-xs tracking-[0.26em] text-[#352D25]/80">
-                embrace our warmth
+                <EditableText
+                  value={f.brandTagline}
+                  onChange={(v) => setField("brandTagline", v)}
+                />
               </p>
             </div>
           </div>
 
           <p className="mt-5 max-w-lg font-serif-luxury text-base italic leading-relaxed text-[#352D25]/90">
-            A private villa retreat on ECR, Chennai, designed for slow living,
-            warm hospitality and memorable coastal escapes.
+            <EditableText
+              value={f.description}
+              multiline
+              onChange={(v) => setField("description", v)}
+            />
           </p>
 
           <svg
@@ -153,32 +171,83 @@ export function FooterSection() {
             <p className="flex items-center gap-2.5">
               <MapPin className="h-4 w-4 shrink-0 text-[#A46B43]" aria-hidden="true" />
               <span>
-                ECR, Chennai, Tamil Nadu, India &bull; Available for enquiries &amp; reservations
+                <EditableText
+                  value={f.locationLine}
+                  onChange={(v) => setField("locationLine", v)}
+                />
               </span>
             </p>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <a
-                href="tel:+919876543210"
+                href={f.phoneHref}
                 className="inline-flex items-center gap-2 transition-colors hover:text-[#A46B43]"
               >
                 <Phone className="h-4 w-4 text-[#42452C]" aria-hidden="true" />
-                <span>Primary: +91 98765 43210</span>
+                <span>
+                  Primary:{" "}
+                  <EditableText
+                    value={f.phoneDisplay}
+                    onChange={(v) => setField("phoneDisplay", v)}
+                  />
+                </span>
               </a>
               <span className="hidden text-[#42452C]/35 sm:inline">|</span>
               <a
-                href="mailto:hello@nestovilla.in"
+                href={f.emailHref}
                 className="inline-flex items-center gap-2 transition-colors hover:text-[#A46B43]"
               >
                 <Mail className="h-4 w-4 text-[#A46B43]" aria-hidden="true" />
-                <span>Email: hello@nestovilla.in</span>
+                <span>
+                  Email:{" "}
+                  <EditableText
+                    value={f.emailDisplay}
+                    onChange={(v) => setField("emailDisplay", v)}
+                  />
+                </span>
               </a>
             </div>
           </div>
+
+          {isAdmin && (
+            <div className="mt-5 grid grid-cols-1 gap-2 rounded-sm border border-[#42452C]/25 bg-[#FAF5EB]/70 p-3 sm:grid-cols-3">
+              <div>
+                <label className="block font-mono text-[9px] uppercase text-[#858A53]">
+                  WhatsApp URL
+                </label>
+                <input
+                  type="url"
+                  value={f.whatsappUrl}
+                  onChange={(e) => setField("whatsappUrl", e.target.value)}
+                  className="mt-0.5 w-full border-b border-[#E6D6BC] bg-transparent text-xs focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[9px] uppercase text-[#858A53]">
+                  Instagram URL
+                </label>
+                <input
+                  type="url"
+                  value={f.instagramUrl}
+                  onChange={(e) => setField("instagramUrl", e.target.value)}
+                  className="mt-0.5 w-full border-b border-[#E6D6BC] bg-transparent text-xs focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[9px] uppercase text-[#858A53]">
+                  Facebook URL
+                </label>
+                <input
+                  type="url"
+                  value={f.facebookUrl}
+                  onChange={(e) => setField("facebookUrl", e.target.value)}
+                  className="mt-0.5 w-full border-b border-[#E6D6BC] bg-transparent text-xs focus:outline-none"
+                />
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Right: "CONNECT WITH US" Torn-Paper Card + Coastal Sketch */}
         <div className="relative flex flex-col items-center lg:col-span-5">
-          {/* "CONNECT WITH US" label */}
           <div className="mb-3 flex items-center gap-3">
             <svg viewBox="0 0 24 14" fill="none" className="h-3 w-6 text-[#858A53]" aria-hidden="true">
               <path d="M22 7 C14 2, 6 3, 2 7 C6 11, 14 12, 22 7 Z" fill="currentColor" />
@@ -191,7 +260,6 @@ export function FooterSection() {
             </svg>
           </div>
 
-          {/* Torn-paper social icons card */}
           <div
             className="stationery-card relative z-20 grid w-full max-w-md grid-cols-4 divide-x divide-[#42452C]/15 px-3 py-5 shadow-[0_14px_30px_rgba(53,45,37,0.14)]"
             style={{
@@ -219,7 +287,6 @@ export function FooterSection() {
             })}
           </div>
 
-          {/* Coastal sunset & palm sketch below social card */}
           <svg
             viewBox="0 0 320 90"
             fill="none"
@@ -233,7 +300,6 @@ export function FooterSection() {
         </div>
       </div>
 
-      {/* Bottom Olive Torn-Paper Copyright Bar */}
       <div
         className="relative z-20 bg-[#42452C] px-6 py-5 text-[#FAF5EB] sm:px-10 lg:px-12"
         style={{
@@ -242,7 +308,12 @@ export function FooterSection() {
         }}
       >
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 pt-1 font-serif-luxury text-xs tracking-[0.06em] sm:flex-row sm:text-sm">
-          <p>&copy; 2026 Nestovilla. All rights reserved.</p>
+          <p>
+            <EditableText
+              value={f.copyright}
+              onChange={(v) => setField("copyright", v)}
+            />
+          </p>
           <div className="flex flex-wrap items-center gap-4 text-[#FAF5EB]/90">
             <a href="#top" className="hover:text-[#E6D6BC]">
               Privacy Policy

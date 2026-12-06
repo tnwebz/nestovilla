@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { ArrowRight, Phone } from "lucide-react";
+import { useCms } from "@/context/CmsContext";
 
 /**
  * Phone Number Gate Modal
@@ -11,9 +12,11 @@ import { ArrowRight, Phone } from "lucide-react";
  *   a valid phone number is entered and submitted.
  */
 export function PhoneGateModal() {
+  const { isAdmin, refreshLeads } = useCms();
   const [isOpen, setIsOpen] = useState(false);
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     // Do not re-open if already completed in this session
@@ -43,15 +46,32 @@ export function PhoneGateModal() {
     return () => observer.disconnect();
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const digitsOnly = phone.replace(/\D/g, "");
+    const trimmed = phone.trim();
+    const digitsOnly = trimmed.replace(/\D/g, "");
     if (digitsOnly.length < 10) {
       setError("Please enter a valid 10-digit phone number to continue.");
       return;
     }
 
     setError("");
+    setIsSubmitting(true);
+    try {
+      await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: trimmed }),
+      });
+      if (isAdmin) {
+        await refreshLeads();
+      }
+    } catch {
+      // Allow visitor through even if network hiccups
+    } finally {
+      setIsSubmitting(false);
+    }
+
     if (typeof window !== "undefined") {
       window.sessionStorage.setItem("nestovilla_phone_unlocked", "1");
     }
@@ -126,7 +146,7 @@ export function PhoneGateModal() {
                   setPhone(e.target.value);
                   if (error) setError("");
                 }}
-                placeholder="+91 98765 43210"
+                placeholder="+91 75588 15027"
                 className="w-full rounded-sm border border-[#E6D6BC] bg-[#F2E8D8]/55 py-3 pl-10 pr-4 font-serif-luxury text-sm text-[#352D25] placeholder:text-[#352D25]/55 focus:border-[#42452C] focus:outline-none"
               />
             </div>

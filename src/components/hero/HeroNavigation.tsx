@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Calendar, ChevronDown, Menu, X } from "lucide-react";
+import { useCms } from "@/context/CmsContext";
 
 interface HeroNavigationProps {
   onBookNowClick?: () => void;
@@ -15,9 +16,38 @@ interface HeroNavigationProps {
  * flanked by left/right navigation links, "The Spaces" dropdown, and "Book Your Stay".
  */
 export function HeroNavigation({ onBookNowClick }: HeroNavigationProps) {
+  const {
+    content,
+    isAdmin,
+    unreadLeadsCount,
+    openPasswordModal,
+    openLeadsModal,
+  } = useCms();
   const [menuOpen, setMenuOpen] = useState(false);
   const [spacesOpen, setSpacesOpen] = useState(false);
   const [activeNav, setActiveNav] = useState<string>("Home");
+  const clickCountRef = useRef(0);
+  const clickTimerRef = useRef<number | null>(null);
+
+  const handleLogoTripleClick = (e: React.MouseEvent) => {
+    setActiveNav("Home");
+    clickCountRef.current += 1;
+
+    if (clickTimerRef.current) {
+      window.clearTimeout(clickTimerRef.current);
+    }
+
+    if (clickCountRef.current >= 3) {
+      e.preventDefault();
+      clickCountRef.current = 0;
+      openPasswordModal();
+      return;
+    }
+
+    clickTimerRef.current = window.setTimeout(() => {
+      clickCountRef.current = 0;
+    }, 1200);
+  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -141,22 +171,27 @@ export function HeroNavigation({ onBookNowClick }: HeroNavigationProps) {
 
                 {spacesOpen && (
                   <div className="stationery-card absolute left-0 top-full z-50 mt-2 w-44 border border-[#E6D6BC] p-2 shadow-[0_14px_30px_rgba(53,45,37,0.16)]">
-                    {[
-                      { label: "All Spaces", href: "/#discover-spaces" },
-                      { label: "Interior", href: "/gallery?category=interior" },
-                      { label: "Exterior", href: "/gallery?category=exterior" },
-                      { label: "Overall", href: "/gallery?category=overall" },
-                    ].map((sub) => (
+                    <Link
+                      href="/#discover-spaces"
+                      onClick={() => {
+                        setActiveNav("The Spaces");
+                        setSpacesOpen(false);
+                      }}
+                      className="block rounded-sm px-3 py-1.5 font-serif-luxury text-xs tracking-[0.06em] text-[#352D25] transition-colors hover:bg-[#E6D6BC]/45 hover:text-[#42452C]"
+                    >
+                      All Spaces
+                    </Link>
+                    {content.discoverSpaces.categories.map((cat) => (
                       <Link
-                        key={sub.label}
-                        href={sub.href}
+                        key={cat.id}
+                        href={`/gallery?category=${cat.slug}`}
                         onClick={() => {
                           setActiveNav("The Spaces");
                           setSpacesOpen(false);
                         }}
                         className="block rounded-sm px-3 py-1.5 font-serif-luxury text-xs tracking-[0.06em] text-[#352D25] transition-colors hover:bg-[#E6D6BC]/45 hover:text-[#42452C]"
                       >
-                        {sub.label}
+                        {cat.title}
                       </Link>
                     ))}
                   </div>
@@ -168,7 +203,7 @@ export function HeroNavigation({ onBookNowClick }: HeroNavigationProps) {
             <Link
               href="/#top"
               aria-label="Nestovilla Home"
-              onClick={() => setActiveNav("Home")}
+              onClick={handleLogoTripleClick}
               className="flex shrink-0 items-center justify-center transition-transform duration-300 hover:scale-105"
             >
               <img
@@ -205,6 +240,22 @@ export function HeroNavigation({ onBookNowClick }: HeroNavigationProps) {
 
               <span className="h-5 w-px bg-[#E6D6BC]" aria-hidden="true" />
 
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={openLeadsModal}
+                  className="relative inline-flex items-center rounded-md border border-[#42452C]/30 bg-[#FAF5EB] px-3 py-1.5 font-serif-luxury text-xs font-medium tracking-[0.04em] text-[#42452C] shadow-xs transition-colors hover:bg-[#42452C] hover:text-[#FAF5EB]"
+                >
+                  <span>Leads</span>
+                  {unreadLeadsCount > 0 && (
+                    <span
+                      aria-label={`${unreadLeadsCount} unread leads`}
+                      className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-[#FAF5EB]"
+                    />
+                  )}
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={onBookNowClick}
@@ -216,8 +267,23 @@ export function HeroNavigation({ onBookNowClick }: HeroNavigationProps) {
               </button>
             </div>
 
-            {/* ================= MOBILE RIGHT: COMPACT BOOK BUTTON ================= */}
-            <div className="flex items-center lg:hidden">
+            {/* ================= MOBILE RIGHT: LEADS (ADMIN) + COMPACT BOOK BUTTON ================= */}
+            <div className="flex items-center gap-2 lg:hidden">
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={openLeadsModal}
+                  className="relative inline-flex items-center rounded-md border border-[#42452C]/30 bg-[#FAF5EB] px-2.5 py-1.5 font-serif-luxury text-[11px] font-medium text-[#42452C] shadow-xs"
+                >
+                  <span>Leads</span>
+                  {unreadLeadsCount > 0 && (
+                    <span
+                      aria-label={`${unreadLeadsCount} unread leads`}
+                      className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-[#FAF5EB]"
+                    />
+                  )}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onBookNowClick}

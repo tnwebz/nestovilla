@@ -3,42 +3,63 @@
 import React, { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, X } from "lucide-react";
-import {
-  GALLERY_PHOTOS,
-  SPACE_CATEGORY_META,
-  type GalleryPhoto,
-  type SpaceCategory,
-} from "@/config/gallery";
-import { SignatureLogo } from "@/components/hero/SignatureLogo";
-
-type FilterTab = "all" | SpaceCategory;
+import { ArrowLeft, Pencil, Plus, Trash2, X } from "lucide-react";
+import { useCms } from "@/context/CmsContext";
+import { AdminImageButton } from "@/components/admin/AdminControls";
+import type { GalleryPhotoItem } from "@/types/cms";
 
 function GalleryContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const rawCategory = searchParams.get("category");
+  const { content, isAdmin, updateContent } = useCms();
 
-  const activeTab: FilterTab =
-    rawCategory === "interior" ||
-    rawCategory === "exterior" ||
-    rawCategory === "overall"
-      ? rawCategory
-      : "all";
+  const categories = content.discoverSpaces.categories;
+  const rawCategory = searchParams.get("category") ?? "all";
+  const activeTab = categories.some((c) => c.slug === rawCategory)
+    ? rawCategory
+    : "all";
 
-  const [lightboxPhoto, setLightboxPhoto] = useState<GalleryPhoto | null>(null);
+  const [lightboxPhoto, setLightboxPhoto] = useState<GalleryPhotoItem | null>(
+    null
+  );
+  const [editingPhoto, setEditingPhoto] = useState<GalleryPhotoItem | null>(
+    null
+  );
 
-  const visibleCategories: SpaceCategory[] = useMemo(() => {
-    if (activeTab === "all") return ["interior", "exterior", "overall"];
-    return [activeTab];
-  }, [activeTab]);
+  const visibleCategories = useMemo(() => {
+    if (activeTab === "all") return categories;
+    return categories.filter((c) => c.slug === activeTab);
+  }, [activeTab, categories]);
 
-  const handleSelectTab = (tab: FilterTab) => {
-    if (tab === "all") {
+  const handleSelectTab = (slug: string) => {
+    if (slug === "all") {
       router.replace("/gallery", { scroll: false });
     } else {
-      router.replace(`/gallery?category=${tab}`, { scroll: false });
+      router.replace(`/gallery?category=${slug}`, { scroll: false });
     }
+  };
+
+  const handleSavePhoto = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingPhoto) return;
+
+    updateContent((prev) => {
+      const exists = prev.galleryPhotos.some((p) => p.id === editingPhoto.id);
+      const nextPhotos = exists
+        ? prev.galleryPhotos.map((p) =>
+            p.id === editingPhoto.id ? editingPhoto : p
+          )
+        : [...prev.galleryPhotos, editingPhoto];
+      return { ...prev, galleryPhotos: nextPhotos };
+    });
+    setEditingPhoto(null);
+  };
+
+  const handleDeletePhoto = (id: string) => {
+    updateContent((prev) => ({
+      ...prev,
+      galleryPhotos: prev.galleryPhotos.filter((p) => p.id !== id),
+    }));
   };
 
   return (
@@ -53,8 +74,12 @@ function GalleryContent() {
           <span>Back to Villa</span>
         </Link>
 
-        <Link href="/" aria-label="Nestovilla Home" className="text-[#42452C]">
-          <SignatureLogo size="sm" />
+        <Link href="/" aria-label="Nestovilla Home">
+          <img
+            src="/images/logo.png"
+            alt="Nestovilla Crest"
+            className="h-12 w-12 object-contain"
+          />
         </Link>
       </header>
 
@@ -73,36 +98,40 @@ function GalleryContent() {
             Curated Spaces of Nestovilla
           </h1>
           <p className="mt-3 max-w-xl font-serif-luxury text-base text-[#352D25]/85 sm:text-lg">
-            Browse our private coastal sanctuary by space — from tranquil
-            interiors to the infinity pool terrace and full estate views.
+            Browse our private coastal sanctuary by space &mdash; from tranquil
+            interiors to the waterfall garden and full estate views.
           </p>
 
-          {/* Category Filter Tabs */}
+          {/* Dynamic Category Filter Tabs */}
           <nav
             aria-label="Gallery categories"
             className="mt-8 flex flex-wrap items-center justify-center gap-3"
           >
-            {(
-              [
-                { key: "all", label: "All Spaces" },
-                { key: "interior", label: "Interior" },
-                { key: "exterior", label: "Exterior" },
-                { key: "overall", label: "Overall" },
-              ] as const
-            ).map((tab) => {
-              const isActive = activeTab === tab.key;
+            <button
+              type="button"
+              onClick={() => handleSelectTab("all")}
+              className={`rounded-full px-6 py-2 font-serif-luxury text-xs uppercase tracking-[0.18em] transition-all duration-300 ${
+                activeTab === "all"
+                  ? "bg-[#42452C] text-[#FAF5EB] shadow-[0_8px_18px_rgba(66,69,44,0.22)]"
+                  : "border border-[#42452C]/30 bg-[#FAF5EB]/70 text-[#42452C] hover:border-[#42452C]"
+              }`}
+            >
+              All Spaces
+            </button>
+            {categories.map((cat) => {
+              const isActive = activeTab === cat.slug;
               return (
                 <button
-                  key={tab.key}
+                  key={cat.id}
                   type="button"
-                  onClick={() => handleSelectTab(tab.key)}
+                  onClick={() => handleSelectTab(cat.slug)}
                   className={`rounded-full px-6 py-2 font-serif-luxury text-xs uppercase tracking-[0.18em] transition-all duration-300 ${
                     isActive
                       ? "bg-[#42452C] text-[#FAF5EB] shadow-[0_8px_18px_rgba(66,69,44,0.22)]"
                       : "border border-[#42452C]/30 bg-[#FAF5EB]/70 text-[#42452C] hover:border-[#42452C]"
                   }`}
                 >
-                  {tab.label}
+                  {cat.title}
                 </button>
               );
             })}
@@ -111,65 +140,130 @@ function GalleryContent() {
 
         {/* Categorized Sections */}
         <div className="mt-14 space-y-20">
-          {visibleCategories.map((category) => {
-            const meta = SPACE_CATEGORY_META[category];
-            const photos = GALLERY_PHOTOS[category];
+          {visibleCategories.map((cat) => {
+            const photos = content.galleryPhotos.filter(
+              (p) => p.category === cat.slug
+            );
 
             return (
-              <section key={category} aria-label={`${meta.label} Gallery`}>
-                <div className="mb-8 flex flex-col justify-between gap-2 border-b border-[#E6D6BC] pb-4 sm:flex-row sm:items-end">
+              <section key={cat.id} aria-label={`${cat.title} Gallery`}>
+                <div className="mb-8 flex flex-col justify-between gap-3 border-b border-[#E6D6BC] pb-4 sm:flex-row sm:items-end">
                   <div>
                     <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#A46B43]">
-                      Collection · {photos.length} Photographs
+                      Collection &middot; {photos.length} Photographs
                     </span>
                     <h2 className="mt-1 font-handwritten text-4xl text-[#42452C] sm:text-5xl">
-                      {meta.label}
+                      {cat.title}
                     </h2>
                   </div>
-                  <p className="max-w-md font-serif-luxury text-sm text-[#352D25]/80">
-                    {meta.description}
-                  </p>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <p className="max-w-md font-serif-luxury text-sm text-[#352D25]/80">
+                      {cat.description}
+                    </p>
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditingPhoto({
+                            id: `photo-${Date.now()}`,
+                            category: cat.slug,
+                            title: `New ${cat.title} View`,
+                            caption: "Added via Nestovilla Admin.",
+                            src: cat.coverImage,
+                          })
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#858A53] px-4 py-1.5 font-serif-luxury text-xs text-[#FAF5EB] shadow-md hover:bg-[#42452C]"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>Add Photo</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-9 sm:grid-cols-2 lg:grid-cols-2">
-                  {photos.map((photo, idx) => (
-                    <button
-                      key={photo.id}
-                      type="button"
-                      onClick={() => setLightboxPhoto(photo)}
-                      className={`stationery-card group relative flex flex-col p-3 text-left shadow-[0_16px_36px_rgba(53,45,37,0.14)] transition-transform duration-500 hover:-translate-y-1 ${
-                        idx % 2 === 0 ? "-rotate-[0.6deg]" : "rotate-[0.6deg]"
-                      }`}
-                    >
-                      {/* Masking tape at top */}
+                {photos.length === 0 ? (
+                  <p className="font-serif-luxury text-sm italic text-[#352D25]/65">
+                    No photographs in this category yet.
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-1 gap-9 sm:grid-cols-2">
+                    {photos.map((photo, idx) => (
                       <div
-                        aria-hidden="true"
-                        className="masking-tape pointer-events-none absolute -top-3 left-1/2 z-20 h-6 w-24 -translate-x-1/2"
-                      />
-                      <div className="relative h-64 w-full overflow-hidden bg-[#E6D6BC] sm:h-72">
-                        <img
-                          src={photo.src}
-                          alt={photo.title}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        key={photo.id}
+                        className={`stationery-card group relative flex flex-col p-3 text-left shadow-[0_16px_36px_rgba(53,45,37,0.14)] transition-transform duration-500 hover:-translate-y-1 ${
+                          idx % 2 === 0
+                            ? "-rotate-[0.6deg]"
+                            : "rotate-[0.6deg]"
+                        }`}
+                      >
+                        <div
+                          aria-hidden="true"
+                          className="masking-tape pointer-events-none absolute -top-3 left-1/2 z-20 h-6 w-24 -translate-x-1/2"
                         />
-                      </div>
-                      <div className="flex items-baseline justify-between px-2 pt-3 pb-1">
-                        <div>
-                          <h3 className="font-handwritten text-2xl text-[#42452C]">
-                            {photo.title}
-                          </h3>
-                          <p className="mt-0.5 font-serif-luxury text-xs text-[#352D25]/75">
-                            {photo.caption}
-                          </p>
+
+                        {isAdmin && (
+                          <div className="absolute right-5 top-5 z-30 flex items-center gap-1.5">
+                            <AdminImageButton
+                              label="Change"
+                              onUploaded={(url) =>
+                                updateContent((prev) => ({
+                                  ...prev,
+                                  galleryPhotos: prev.galleryPhotos.map((p) =>
+                                    p.id === photo.id ? { ...p, src: url } : p
+                                  ),
+                                }))
+                              }
+                            />
+                            <button
+                              type="button"
+                              aria-label={`Edit ${photo.title}`}
+                              onClick={() => setEditingPhoto({ ...photo })}
+                              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FAF5EB] text-[#352D25] shadow-md hover:bg-[#42452C] hover:text-[#FAF5EB]"
+                            >
+                              <Pencil className="h-3 w-3" />
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Delete ${photo.title}`}
+                              onClick={() => handleDeletePhoto(photo.id)}
+                              className="flex h-7 w-7 items-center justify-center rounded-full bg-red-600/90 text-white shadow-md hover:bg-red-700"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
+                          </div>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => setLightboxPhoto(photo)}
+                          className="relative h-64 w-full overflow-hidden bg-[#E6D6BC] sm:h-72"
+                        >
+                          <img
+                            src={photo.src}
+                            alt={photo.title}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                          />
+                        </button>
+
+                        <div className="flex items-baseline justify-between px-2 pb-1 pt-3">
+                          <div>
+                            <h3 className="font-handwritten text-2xl text-[#42452C]">
+                              {photo.title}
+                            </h3>
+                            <p className="mt-0.5 font-serif-luxury text-xs text-[#352D25]/75">
+                              {photo.caption}
+                            </p>
+                          </div>
+                          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#858A53]">
+                            {String(idx + 1).padStart(2, "0")}
+                          </span>
                         </div>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#858A53]">
-                          0{idx + 1}
-                        </span>
                       </div>
-                    </button>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </section>
             );
           })}
@@ -187,7 +281,7 @@ function GalleryContent() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="stationery-card relative w-full max-w-4xl p-3 sm:p-5 shadow-2xl"
+            className="stationery-card relative w-full max-w-4xl p-3 shadow-2xl sm:p-5"
           >
             <button
               type="button"
@@ -209,7 +303,7 @@ function GalleryContent() {
             <div className="flex flex-col justify-between gap-2 px-2 pt-4 sm:flex-row sm:items-end">
               <div>
                 <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#A46B43]">
-                  {SPACE_CATEGORY_META[lightboxPhoto.category].label}
+                  {lightboxPhoto.category}
                 </span>
                 <h3 className="font-handwritten text-3xl text-[#42452C]">
                   {lightboxPhoto.title}
@@ -220,6 +314,82 @@ function GalleryContent() {
               </p>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Admin Photo Editor Modal */}
+      {editingPhoto && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#352D25]/65 px-6 backdrop-blur-xs"
+        >
+          <form
+            onSubmit={handleSavePhoto}
+            className="stationery-card relative w-full max-w-md border border-[#E6D6BC] p-6 text-[#352D25] shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setEditingPhoto(null)}
+              className="absolute right-4 top-4 text-[#858A53] hover:text-[#42452C]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <h3 className="font-handwritten text-3xl text-[#42452C]">
+              Gallery Photo
+            </h3>
+
+            <div className="mt-4 space-y-3">
+              <div>
+                <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#858A53]">
+                  Photo Title
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editingPhoto.title}
+                  onChange={(e) =>
+                    setEditingPhoto({ ...editingPhoto, title: e.target.value })
+                  }
+                  className="mt-1 w-full rounded-sm border border-[#E6D6BC] bg-[#F2E8D8]/50 px-3 py-2 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#858A53]">
+                  Caption
+                </label>
+                <textarea
+                  rows={2}
+                  required
+                  value={editingPhoto.caption}
+                  onChange={(e) =>
+                    setEditingPhoto({
+                      ...editingPhoto,
+                      caption: e.target.value,
+                    })
+                  }
+                  className="mt-1 w-full rounded-sm border border-[#E6D6BC] bg-[#F2E8D8]/50 px-3 py-2 text-sm"
+                />
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <AdminImageButton
+                  label="Upload Photo"
+                  onUploaded={(url) =>
+                    setEditingPhoto({ ...editingPhoto, src: url })
+                  }
+                />
+                <button
+                  type="submit"
+                  className="rounded-md bg-[#42452C] px-5 py-2 font-serif-luxury text-xs text-[#FAF5EB] hover:bg-[#A46B43]"
+                >
+                  Save Photo
+                </button>
+              </div>
+            </div>
+          </form>
         </div>
       )}
     </main>

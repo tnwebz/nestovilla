@@ -8,7 +8,7 @@ import React from "react";
 export function FloatingWhatsApp() {
   return (
     <a
-      href="https://wa.me/919876543210?text=Hello%20Nestovilla%2C%20I%20would%20like%20to%20enquire%20about%20a%20stay."
+      href="https://wa.me/917558815027?text=Hello%20Nestovilla%2C%20I%20would%20like%20to%20enquire%20about%20a%20stay."
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with Nestovilla on WhatsApp"

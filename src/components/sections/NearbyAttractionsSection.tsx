@@ -2,24 +2,80 @@
 
 import React, { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowDown, ArrowUp } from "lucide-react";
-import { NEARBY_ATTRACTIONS } from "@/config/attractions";
+import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
+import { useCms } from "@/context/CmsContext";
+import { AdminImageButton, EditableText } from "@/components/admin/AdminControls";
+import type { CmsAttractionItem } from "@/types/cms";
 import { AttractionCard } from "./AttractionCard";
 
 /**
  * Nearby Attractions Bento Grid Section — Nestovilla ECR
- * - Initially displays 5 featured attractions in a 2 + 3 Bento Grid on desktop
- *   and 1 + 1 + (2-col) + 1 layout on mobile.
- * - "See More Places ↓" smoothly expands the remaining 4 attractions in-place.
+ * Supports on-page Admin editing, Cloudinary image uploads, adding new places
+ * with custom map destination links, and deleting places.
  */
 export function NearbyAttractionsSection() {
+  const { content, isAdmin, updateContent } = useCms();
   const [expanded, setExpanded] = useState(false);
+  const [editingItem, setEditingItem] = useState<CmsAttractionItem | null>(
+    null
+  );
   const reduced = useReducedMotion();
 
-  const featuredAttractions = NEARBY_ATTRACTIONS.filter((item) => item.featured);
-  const additionalAttractions = NEARBY_ATTRACTIONS.filter(
-    (item) => !item.featured
-  );
+  const na = content.nearbyAttractions;
+  const featuredAttractions = na.items.filter((item) => item.featured);
+  const additionalAttractions = na.items.filter((item) => !item.featured);
+
+  const setHeaderField = (
+    field: "label" | "heading" | "subtitle",
+    value: string
+  ) =>
+    updateContent((prev) => ({
+      ...prev,
+      nearbyAttractions: { ...prev.nearbyAttractions, [field]: value },
+    }));
+
+  const handleSaveAttraction = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingItem) return;
+
+    updateContent((prev) => {
+      const exists = prev.nearbyAttractions.items.some(
+        (a) => a.id === editingItem.id
+      );
+      const nextItems = exists
+        ? prev.nearbyAttractions.items.map((a) =>
+            a.id === editingItem.id ? editingItem : a
+          )
+        : [...prev.nearbyAttractions.items, editingItem];
+      return {
+        ...prev,
+        nearbyAttractions: { ...prev.nearbyAttractions, items: nextItems },
+      };
+    });
+    setEditingItem(null);
+  };
+
+  const handleDeleteAttraction = (id: string) => {
+    updateContent((prev) => ({
+      ...prev,
+      nearbyAttractions: {
+        ...prev.nearbyAttractions,
+        items: prev.nearbyAttractions.items.filter((a) => a.id !== id),
+      },
+    }));
+  };
+
+  const handleImageUploaded = (id: string, url: string) => {
+    updateContent((prev) => ({
+      ...prev,
+      nearbyAttractions: {
+        ...prev.nearbyAttractions,
+        items: prev.nearbyAttractions.items.map((a) =>
+          a.id === id ? { ...a, image: url } : a
+        ),
+      },
+    }));
+  };
 
   return (
     <section
@@ -27,7 +83,6 @@ export function NearbyAttractionsSection() {
       aria-label="Explore the Neighbourhood"
       className="crumpled-paper relative w-full overflow-hidden py-16 text-[#352D25] sm:py-24"
     >
-      {/* Subtle outer corner botanical accents */}
       <img
         src="/images/pattern (2).png"
         alt=""
@@ -47,27 +102,58 @@ export function NearbyAttractionsSection() {
           <div className="flex w-full max-w-sm items-center gap-4">
             <span className="h-px flex-1 bg-[#42452C]/35" aria-hidden="true" />
             <span className="font-mono text-[11px] font-medium uppercase tracking-[0.26em] text-[#42452C]">
-              EXPLORE THE NEIGHBOURHOOD
+              <EditableText
+                value={na.label}
+                onChange={(v) => setHeaderField("label", v)}
+              />
             </span>
             <span className="h-px flex-1 bg-[#42452C]/35" aria-hidden="true" />
           </div>
 
           <h2 className="mt-4 font-handwritten text-5xl leading-none text-[#42452C] sm:text-6xl lg:text-[4.35rem]">
-            A little beyond our nest.
+            <EditableText
+              value={na.heading}
+              onChange={(v) => setHeaderField("heading", v)}
+            />
           </h2>
 
           <p className="mt-4 max-w-xl font-serif-luxury text-sm leading-relaxed text-[#352D25]/85 sm:text-base">
-            Discover peaceful beaches, historic landmarks, scenic backwaters and
-            unforgettable experiences just beyond Nestovilla.
+            <EditableText
+              value={na.subtitle}
+              multiline
+              onChange={(v) => setHeaderField("subtitle", v)}
+            />
           </p>
+
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                setExpanded(true);
+                setEditingItem({
+                  id: `place-${Date.now()}`,
+                  number: String(na.items.length + 1).padStart(2, "0"),
+                  name: "New Coastal Place",
+                  category: "Nature · Coastal",
+                  description: "A serene destination near Nestovilla.",
+                  address: "ECR, Tamil Nadu",
+                  destination: "Alamparai Fort,Kottaikkadu,Tamil Nadu",
+                  image: na.items[0]?.image || "/images/attractions/alamparai-fort.jpg",
+                  alt: "Nearby attraction around Nestovilla ECR",
+                  featured: false,
+                });
+              }}
+              className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#858A53] px-4 py-2 font-serif-luxury text-xs text-[#FAF5EB] shadow-md transition-colors hover:bg-[#42452C]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Add New Place</span>
+            </button>
+          )}
         </div>
 
-        {/* ================= INITIAL 5 FEATURED BENTO GRID ================= */}
+        {/* ================= INITIAL FEATURED BENTO GRID ================= */}
         <div className="mt-10 grid grid-cols-2 gap-4 sm:mt-12 sm:gap-5 md:grid-cols-6">
           {featuredAttractions.map((attraction, idx) => {
-            // Row 1 (0, 1): full-width on mobile, 50% each on desktop
-            // Row 2 (2, 3): 2-col on mobile, 33% each on desktop
-            // Card 4 (5th): hidden on mobile initially (shown in See More), 33% on desktop
             const gridSpan =
               idx < 2
                 ? "col-span-2 md:col-span-3 h-[230px] sm:h-[290px] lg:h-[330px]"
@@ -82,14 +168,17 @@ export function NearbyAttractionsSection() {
                 index={idx}
                 compactMobile={idx === 2 || idx === 3}
                 className={gridSpan}
+                onEdit={(item) => setEditingItem({ ...item })}
+                onDelete={handleDeleteAttraction}
+                onImageUploaded={handleImageUploaded}
               />
             );
           })}
         </div>
 
-        {/* ================= EXPANDABLE 4 ADDITIONAL ATTRACTIONS ================= */}
+        {/* ================= EXPANDABLE ADDITIONAL ATTRACTIONS ================= */}
         <AnimatePresence initial={false}>
-          {expanded && (
+          {(expanded || isAdmin) && additionalAttractions.length > 0 && (
             <motion.div
               id="additional-attractions-grid"
               initial={reduced ? { opacity: 1 } : { opacity: 0, height: 0 }}
@@ -110,6 +199,9 @@ export function NearbyAttractionsSection() {
                     index={0}
                     compactMobile
                     className="h-[225px] md:hidden"
+                    onEdit={(item) => setEditingItem({ ...item })}
+                    onDelete={handleDeleteAttraction}
+                    onImageUploaded={handleImageUploaded}
                   />
                 )}
                 {additionalAttractions.map((attraction, idx) => (
@@ -119,6 +211,9 @@ export function NearbyAttractionsSection() {
                     index={idx}
                     compactMobile
                     className="h-[225px] sm:h-[255px]"
+                    onEdit={(item) => setEditingItem({ ...item })}
+                    onDelete={handleDeleteAttraction}
+                    onImageUploaded={handleImageUploaded}
                   />
                 ))}
               </div>
@@ -144,6 +239,118 @@ export function NearbyAttractionsSection() {
           </button>
         </div>
       </div>
+
+      {/* Place Add / Edit Modal */}
+      {editingItem && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#352D25]/65 px-6 backdrop-blur-xs"
+        >
+          <form
+            onSubmit={handleSaveAttraction}
+            className="stationery-card relative w-full max-w-md border border-[#E6D6BC] p-6 text-[#352D25] shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setEditingItem(null)}
+              className="absolute right-4 top-4 text-[#858A53] hover:text-[#42452C]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <h3 className="font-handwritten text-3xl text-[#42452C]">
+              Nearby Place Box
+            </h3>
+
+            <div className="mt-4 space-y-3">
+              <div>
+                <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#858A53]">
+                  Place Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editingItem.name}
+                  onChange={(e) =>
+                    setEditingItem({ ...editingItem, name: e.target.value })
+                  }
+                  className="mt-1 w-full rounded-sm border border-[#E6D6BC] bg-[#F2E8D8]/50 px-3 py-2 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#858A53]">
+                  Category
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editingItem.category}
+                  onChange={(e) =>
+                    setEditingItem({
+                      ...editingItem,
+                      category: e.target.value,
+                    })
+                  }
+                  className="mt-1 w-full rounded-sm border border-[#E6D6BC] bg-[#F2E8D8]/50 px-3 py-2 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#858A53]">
+                  Description
+                </label>
+                <textarea
+                  rows={2}
+                  required
+                  value={editingItem.description}
+                  onChange={(e) =>
+                    setEditingItem({
+                      ...editingItem,
+                      description: e.target.value,
+                    })
+                  }
+                  className="mt-1 w-full rounded-sm border border-[#E6D6BC] bg-[#F2E8D8]/50 px-3 py-2 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#858A53]">
+                  Map Destination (Address / Coordinates / Plus Code)
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editingItem.destination}
+                  onChange={(e) =>
+                    setEditingItem({
+                      ...editingItem,
+                      destination: e.target.value,
+                    })
+                  }
+                  className="mt-1 w-full rounded-sm border border-[#E6D6BC] bg-[#F2E8D8]/50 px-3 py-2 text-sm"
+                />
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <AdminImageButton
+                  label="Upload Photo"
+                  onUploaded={(url) =>
+                    setEditingItem({ ...editingItem, image: url })
+                  }
+                />
+                <button
+                  type="submit"
+                  className="rounded-md bg-[#42452C] px-5 py-2 font-serif-luxury text-xs text-[#FAF5EB] hover:bg-[#A46B43]"
+                >
+                  Save Place
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      )}
     </section>
   );
 }

@@ -100,7 +100,6 @@ export function HeroCarousel({
   const [box, setBox] = React.useState({ w: 0, h: 0 });
   const [uncontrolled, setUncontrolled] = React.useState(defaultIndex);
   const [dragging, setDragging] = React.useState(false);
-  const [paused, setPaused] = React.useState(false);
   const reduced = useReducedMotion();
 
   const last = items.length - 1;
@@ -237,13 +236,13 @@ export function HeroCarousel({
   }, [go, index, last]);
 
   React.useEffect(() => {
-    if (!autoplay || paused || dragging || items.length < 2) return;
+    if (!autoplay || dragging || items.length < 2) return;
     const id = window.setTimeout(
       () => go(index === last ? 0 : index + 1),
       autoplayDelay
     );
     return () => window.clearTimeout(id);
-  }, [autoplay, autoplayDelay, dragging, go, index, items.length, last, paused]);
+  }, [autoplay, autoplayDelay, dragging, go, index, items.length, last]);
 
   const active = items[index];
   if (!active) return null;
@@ -269,10 +268,6 @@ export function HeroCarousel({
         e.preventDefault();
         go(keys[e.key]!);
       }}
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
       className={cn(
         "relative h-full min-h-[24rem] w-full overflow-hidden bg-black text-white select-none",
         "outline-none focus-visible:ring-1 focus-visible:ring-white/40 focus-visible:ring-inset",

@@ -1,63 +1,11 @@
 "use client";
 
-import React from "react";
-import { ArrowRight, Star } from "lucide-react";
+import React, { useState } from "react";
+import { ArrowRight, Pencil, Plus, Star, Trash2, X } from "lucide-react";
 import { Marquee } from "@/components/ui/marquee";
-
-interface GuestReview {
-  id: string;
-  name: string;
-  initials: string;
-  source: string;
-  body: string;
-  featuredPhoto?: string;
-  hasHeart?: boolean;
-}
-
-const RESORT_IMG = (num: number) =>
-  `/images/drive-download-20261204T090424Z-1-001/resort-img (${num}).JPG`;
-
-const GUEST_REVIEWS: GuestReview[] = [
-  {
-    id: "rev-1",
-    name: "Ananya R.",
-    initials: "AR",
-    source: "on Google",
-    body: "A beautiful villa on ECR! Spacious, spotless and perfect for a relaxing getaway with family.",
-  },
-  {
-    id: "rev-2",
-    name: "Vikram K.",
-    initials: "VK",
-    source: "on Google",
-    body: "The ambience, privacy and location are amazing. It truly feels like a home away from home.",
-    featuredPhoto: RESORT_IMG(10),
-    hasHeart: true,
-  },
-  {
-    id: "rev-3",
-    name: "Sowmya M.",
-    initials: "SM",
-    source: "on Google",
-    body: "Loved the stay! Great service, peaceful surroundings and very well maintained.",
-  },
-  {
-    id: "rev-4",
-    name: "Rohan S.",
-    initials: "RS",
-    source: "on Google",
-    body: "Waking up to the sea breeze and enjoying the stone waterfall courtyard was unforgettable.",
-    featuredPhoto: RESORT_IMG(52),
-    hasHeart: true,
-  },
-  {
-    id: "rev-5",
-    name: "Meera N.",
-    initials: "MN",
-    source: "on Google",
-    body: "Warmest hospitality on East Coast Road. Every corner of the villa feels thoughtfully curated.",
-  },
-];
+import { useCms } from "@/context/CmsContext";
+import { AdminImageButton, EditableText } from "@/components/admin/AdminControls";
+import type { CmsReviewItem } from "@/types/cms";
 
 function GoogleGIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -82,10 +30,19 @@ function GoogleGIcon({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
-function LaurelStat({ value, label }: { value: string; label: string }) {
+function LaurelStat({
+  value,
+  label,
+  onValueChange,
+  onLabelChange,
+}: {
+  value: string;
+  label: string;
+  onValueChange: (v: string) => void;
+  onLabelChange: (v: string) => void;
+}) {
   return (
     <div className="flex items-center gap-1.5">
-      {/* Left laurel arc */}
       <svg
         viewBox="0 0 24 44"
         fill="none"
@@ -113,14 +70,13 @@ function LaurelStat({ value, label }: { value: string; label: string }) {
 
       <div className="text-center leading-tight">
         <p className="font-serif-luxury text-base font-semibold text-[#352D25]">
-          {value}
+          <EditableText value={value} onChange={onValueChange} />
         </p>
         <p className="font-serif-luxury text-[11px] text-[#352D25]/80">
-          {label}
+          <EditableText value={label} onChange={onLabelChange} />
         </p>
       </div>
 
-      {/* Right laurel arc */}
       <svg
         viewBox="0 0 24 44"
         fill="none"
@@ -149,7 +105,17 @@ function LaurelStat({ value, label }: { value: string; label: string }) {
   );
 }
 
-function ScrapbookReviewCard({ review }: { review: GuestReview }) {
+function ScrapbookReviewCard({
+  review,
+  isAdmin,
+  onEdit,
+  onDelete,
+}: {
+  review: CmsReviewItem;
+  isAdmin: boolean;
+  onEdit?: (r: CmsReviewItem) => void;
+  onDelete?: (id: string) => void;
+}) {
   const isFeatured = Boolean(review.featuredPhoto);
 
   return (
@@ -162,7 +128,6 @@ function ScrapbookReviewCard({ review }: { review: GuestReview }) {
           "polygon(0% 1.5%, 14% 0%, 34% 1.8%, 56% 0%, 78% 1.6%, 100% 0.5%, 99% 30%, 100% 65%, 98.5% 99%, 75% 98%, 50% 100%, 22% 98.2%, 0% 99.5%, 1% 64%, 0% 30%)",
       }}
     >
-      {/* Masking tape strip */}
       <div
         aria-hidden="true"
         className={`masking-tape pointer-events-none absolute -top-3 z-20 h-6 w-20 ${
@@ -170,8 +135,30 @@ function ScrapbookReviewCard({ review }: { review: GuestReview }) {
         }`}
       />
 
-      {/* Optional hand-drawn olive heart */}
-      {review.hasHeart && (
+      {isAdmin && (
+        <div className="absolute right-3 top-3 z-30 flex items-center gap-1">
+          {onEdit && (
+            <button
+              type="button"
+              onClick={() => onEdit(review)}
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FAF5EB] text-[#352D25] shadow-md hover:bg-[#42452C] hover:text-[#FAF5EB]"
+            >
+              <Pencil className="h-3 w-3" />
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              onClick={() => onDelete(review.id)}
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-red-600/90 text-white shadow-md hover:bg-red-700"
+            >
+              <Trash2 className="h-3 w-3" />
+            </button>
+          )}
+        </div>
+      )}
+
+      {review.hasHeart && !isAdmin && (
         <svg
           viewBox="0 0 32 30"
           fill="none"
@@ -188,7 +175,6 @@ function ScrapbookReviewCard({ review }: { review: GuestReview }) {
       )}
 
       <div className={isFeatured ? "flex items-center gap-5" : ""}>
-        {/* Optional tilted polaroid photo inside featured review */}
         {review.featuredPhoto && (
           <div className="relative hidden h-40 w-32 shrink-0 -rotate-[3deg] bg-[#FAF5EB] p-1.5 shadow-[0_8px_20px_rgba(53,45,37,0.18)] sm:block">
             <div className="masking-tape absolute -top-2.5 left-1/2 z-10 h-4 w-14 -translate-x-1/2" />
@@ -202,7 +188,6 @@ function ScrapbookReviewCard({ review }: { review: GuestReview }) {
         )}
 
         <div className="flex-1">
-          {/* Avatar Monogram + Name + Google badge */}
           <div className="flex items-center gap-3">
             <div
               aria-hidden="true"
@@ -221,26 +206,16 @@ function ScrapbookReviewCard({ review }: { review: GuestReview }) {
             </div>
           </div>
 
-          {/* 5 Golden Stars */}
           <div className="mt-3 flex items-center gap-0.5 text-[#E5A93B]">
             {Array.from({ length: 5 }).map((_, i) => (
-              <Star
-                key={i}
-                className="h-3.5 w-3.5 fill-current"
-                aria-hidden="true"
-              />
+              <Star key={i} className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
             ))}
           </div>
 
-          {/* Quote body */}
           <p className="mt-3 font-serif-luxury text-sm leading-relaxed text-[#352D25]">
-            <span className="mr-1 font-serif text-lg text-[#858A53]">
-              &ldquo;
-            </span>
+            <span className="mr-1 font-serif text-lg text-[#858A53]">&ldquo;</span>
             {review.body}
-            <span className="ml-1 font-serif text-lg text-[#858A53]">
-              &rdquo;
-            </span>
+            <span className="ml-1 font-serif text-lg text-[#858A53]">&rdquo;</span>
           </p>
         </div>
       </div>
@@ -249,17 +224,57 @@ function ScrapbookReviewCard({ review }: { review: GuestReview }) {
 }
 
 /**
- * Handcrafted Scrapbook "Guest Reviews" Section with Infinite Marquee
- * Placed directly before the Contact section.
+ * Handcrafted Scrapbook "Guest Reviews" Section
+ * Editable in On-Page Admin Mode.
  */
 export function ReviewsSection() {
+  const { content, isAdmin, updateContent } = useCms();
+  const rev = content.reviews;
+  const [editingReview, setEditingReview] = useState<CmsReviewItem | null>(
+    null
+  );
+
+  const setField = (
+    field: Exclude<keyof typeof rev, "items">,
+    value: string
+  ) =>
+    updateContent((prev) => ({
+      ...prev,
+      reviews: { ...prev.reviews, [field]: value },
+    }));
+
+  const handleSaveReview = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingReview) return;
+    updateContent((prev) => {
+      const exists = prev.reviews.items.some((r) => r.id === editingReview.id);
+      const nextItems = exists
+        ? prev.reviews.items.map((r) =>
+            r.id === editingReview.id ? editingReview : r
+          )
+        : [...prev.reviews.items, editingReview];
+      return { ...prev, reviews: { ...prev.reviews, items: nextItems } };
+    });
+    setEditingReview(null);
+  };
+
+  const handleDeleteReview = (id: string) => {
+    if (rev.items.length <= 1) return;
+    updateContent((prev) => ({
+      ...prev,
+      reviews: {
+        ...prev.reviews,
+        items: prev.reviews.items.filter((r) => r.id !== id),
+      },
+    }));
+  };
+
   return (
     <section
       id="reviews"
       aria-label="Guest Reviews"
       className="crumpled-paper relative w-full overflow-hidden py-20 text-[#352D25] sm:py-28 lg:py-32"
     >
-      {/* Top-left vintage palm illustration */}
       <img
         src="/images/pattern (2).png"
         alt=""
@@ -267,37 +282,6 @@ export function ReviewsSection() {
         className="pointer-events-none absolute -left-8 -top-6 z-10 h-44 w-32 rotate-[10deg] object-contain opacity-45 mix-blend-multiply sm:h-56 sm:w-40"
       />
 
-      {/* Top-right pen-and-ink perched bird */}
-      <svg
-        viewBox="0 0 120 90"
-        fill="none"
-        aria-hidden="true"
-        className="pointer-events-none absolute right-6 top-8 z-10 hidden h-20 w-24 text-[#42452C]/70 sm:block"
-      >
-        <path d="M6 68 Q54 62 114 70" stroke="currentColor" strokeWidth="1.2" />
-        <path
-          d="M52 52 C48 36, 58 24, 70 24 C78 24, 82 32, 80 42 C78 52, 66 58, 52 52 Z"
-          stroke="currentColor"
-          strokeWidth="1.2"
-        />
-        <path
-          d="M80 30 L88 28 L81 34"
-          stroke="currentColor"
-          strokeWidth="1.1"
-        />
-        <path
-          d="M52 48 L30 56 L46 54"
-          stroke="currentColor"
-          strokeWidth="1.1"
-        />
-        <path
-          d="M60 55 L58 65 M68 55 L68 65"
-          stroke="currentColor"
-          strokeWidth="1.1"
-        />
-      </svg>
-
-      {/* Bottom-left coral hibiscus */}
       <img
         src="/images/pattern (1).png"
         alt=""
@@ -305,7 +289,6 @@ export function ReviewsSection() {
         className="pointer-events-none absolute -bottom-6 -left-6 z-20 h-36 w-36 object-contain mix-blend-multiply sm:h-48 sm:w-48"
       />
 
-      {/* Bottom-right vintage palm illustration */}
       <img
         src="/images/pattern (2).png"
         alt=""
@@ -313,42 +296,55 @@ export function ReviewsSection() {
         className="pointer-events-none absolute -bottom-8 -right-6 z-10 h-44 w-32 -rotate-[10deg] object-contain opacity-50 mix-blend-multiply sm:h-56 sm:w-40"
       />
 
-      {/* ================= HEADER & GOOGLE SUMMARY BAR ================= */}
       <div className="relative z-20 mx-auto max-w-5xl px-6 sm:px-10">
         <div className="flex flex-col items-center text-center">
           <div className="flex w-full max-w-sm items-center gap-4">
             <span className="h-px flex-1 bg-[#42452C]/35" aria-hidden="true" />
             <span className="masking-tape px-5 py-1 font-serif-luxury text-[11px] font-medium uppercase tracking-[0.24em] text-[#352D25]">
-              GUEST REVIEWS
+              <EditableText
+                value={rev.label}
+                onChange={(v) => setField("label", v)}
+              />
             </span>
             <span className="h-px flex-1 bg-[#42452C]/35" aria-hidden="true" />
           </div>
 
           <div className="relative mt-4">
             <h2 className="font-handwritten text-5xl leading-none text-[#42452C] sm:text-6xl lg:text-[4.5rem]">
-              What Our Guests Say
-            </h2>
-            <svg
-              viewBox="0 0 36 32"
-              fill="none"
-              aria-hidden="true"
-              className="absolute -right-8 -top-1 hidden h-7 w-8 text-[#42452C] sm:block"
-            >
-              <path
-                d="M4 16 L12 6 M14 20 L26 14 M18 28 L30 27"
-                stroke="currentColor"
-                strokeWidth="2.1"
-                strokeLinecap="round"
+              <EditableText
+                value={rev.heading}
+                onChange={(v) => setField("heading", v)}
               />
-            </svg>
+            </h2>
           </div>
 
           <p className="mt-3 font-serif-luxury text-base text-[#352D25] sm:text-lg">
-            Real experiences from our guests and on Google.
+            <EditableText
+              value={rev.subtitle}
+              onChange={(v) => setField("subtitle", v)}
+            />
           </p>
+
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() =>
+                setEditingReview({
+                  id: `rev-${Date.now()}`,
+                  name: "Guest Name",
+                  initials: "GN",
+                  source: "on Google",
+                  body: "Memorable coastal stay at Nestovilla!",
+                })
+              }
+              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#858A53] px-4 py-1.5 font-serif-luxury text-xs text-[#FAF5EB] shadow-md hover:bg-[#42452C]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Add Guest Review</span>
+            </button>
+          )}
         </div>
 
-        {/* Torn-paper Google Reviews Summary Banner */}
         <div
           className="stationery-card mx-auto mt-8 flex flex-col items-center justify-between gap-5 px-6 py-4 shadow-[0_12px_28px_rgba(53,45,37,0.1)] lg:flex-row lg:px-8"
           style={{
@@ -366,19 +362,23 @@ export function ReviewsSection() {
             <span className="hidden h-6 w-px bg-[#42452C]/25 sm:block" />
             <div className="flex items-center gap-2.5">
               <span className="font-serif-luxury text-3xl font-semibold text-[#352D25]">
-                4.8
+                <EditableText
+                  value={rev.googleRating}
+                  onChange={(v) => setField("googleRating", v)}
+                />
               </span>
               <div>
                 <div className="flex items-center gap-0.5 text-[#E5A93B]">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <Star
-                      key={i}
-                      className="h-3.5 w-3.5 fill-current"
-                      aria-hidden="true"
-                    />
+                    <Star key={i} className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                   ))}
                 </div>
-                <p className="text-[11px] text-[#352D25]/75">(320+ Reviews)</p>
+                <p className="text-[11px] text-[#352D25]/75">
+                  <EditableText
+                    value={rev.googleCount}
+                    onChange={(v) => setField("googleCount", v)}
+                  />
+                </p>
               </div>
             </div>
           </div>
@@ -386,38 +386,160 @@ export function ReviewsSection() {
           <div className="hidden h-8 w-px bg-[#42452C]/20 lg:block" />
 
           <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-8">
-            <LaurelStat value="100+" label="Happy Guests" />
-            <LaurelStat value="98%" label="Recommend Us" />
-            <LaurelStat value="5★" label="Guest Experience" />
+            <LaurelStat
+              value={rev.stat1Value}
+              label={rev.stat1Label}
+              onValueChange={(v) => setField("stat1Value", v)}
+              onLabelChange={(v) => setField("stat1Label", v)}
+            />
+            <LaurelStat
+              value={rev.stat2Value}
+              label={rev.stat2Label}
+              onValueChange={(v) => setField("stat2Value", v)}
+              onLabelChange={(v) => setField("stat2Label", v)}
+            />
+            <LaurelStat
+              value={rev.stat3Value}
+              label={rev.stat3Label}
+              onValueChange={(v) => setField("stat3Value", v)}
+              onLabelChange={(v) => setField("stat3Label", v)}
+            />
           </div>
         </div>
       </div>
 
-      {/* ================= MARQUEE OF SCRAPBOOK REVIEW CARDS ================= */}
       <div className="relative z-20 mt-12 w-full">
-        <Marquee pauseOnHover className="[--duration:38s] [--gap:1.75rem]">
-          {GUEST_REVIEWS.map((review) => (
-            <ScrapbookReviewCard key={review.id} review={review} />
+        <Marquee pauseOnHover={!isAdmin} className="[--duration:38s] [--gap:1.75rem]">
+          {rev.items.map((review) => (
+            <ScrapbookReviewCard
+              key={review.id}
+              review={review}
+              isAdmin={isAdmin}
+              onEdit={(r) => setEditingReview({ ...r })}
+              onDelete={handleDeleteReview}
+            />
           ))}
         </Marquee>
 
-        {/* Subtle warm-beige edge fades */}
         <div className="pointer-events-none absolute inset-y-0 left-0 z-30 w-16 bg-gradient-to-r from-[#F2E8D8] to-transparent sm:w-28" />
         <div className="pointer-events-none absolute inset-y-0 right-0 z-30 w-16 bg-gradient-to-l from-[#F2E8D8] to-transparent sm:w-28" />
       </div>
 
-      {/* Bottom CTA */}
       <div className="relative z-20 mt-10 flex justify-center">
         <a
-          href="https://g.page/r/CdB2s_eGsEFiEBM/review"
+          href={rev.ctaUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2.5 rounded-lg bg-[#42452C] px-7 py-3 font-serif-luxury text-sm tracking-[0.06em] text-[#FAF5EB] shadow-[0_10px_24px_rgba(66,69,44,0.22)] transition-all duration-300 hover:bg-[#A46B43] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#42452C]"
+          className="inline-flex items-center gap-2.5 rounded-lg bg-[#42452C] px-7 py-3 font-serif-luxury text-sm tracking-[0.06em] text-[#FAF5EB] shadow-[0_10px_24px_rgba(66,69,44,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#A46B43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#42452C]"
         >
-          <span>Review Us</span>
+          <span>
+            <EditableText
+              value={rev.ctaText}
+              onChange={(v) => setField("ctaText", v)}
+            />
+          </span>
           <ArrowRight className="h-4 w-4 stroke-[1.5]" aria-hidden="true" />
         </a>
       </div>
+
+      {editingReview && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#352D25]/65 px-6 backdrop-blur-xs"
+        >
+          <form
+            onSubmit={handleSaveReview}
+            className="stationery-card relative w-full max-w-md border border-[#E6D6BC] p-6 text-[#352D25] shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setEditingReview(null)}
+              className="absolute right-4 top-4 text-[#858A53] hover:text-[#42452C]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <h3 className="font-handwritten text-3xl text-[#42452C]">
+              Guest Review
+            </h3>
+
+            <div className="mt-4 space-y-3">
+              <div className="grid grid-cols-3 gap-3">
+                <div className="col-span-2">
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#858A53]">
+                    Guest Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editingReview.name}
+                    onChange={(e) =>
+                      setEditingReview({
+                        ...editingReview,
+                        name: e.target.value,
+                      })
+                    }
+                    className="mt-1 w-full rounded-sm border border-[#E6D6BC] bg-[#F2E8D8]/50 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#858A53]">
+                    Initials
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={2}
+                    required
+                    value={editingReview.initials}
+                    onChange={(e) =>
+                      setEditingReview({
+                        ...editingReview,
+                        initials: e.target.value.toUpperCase(),
+                      })
+                    }
+                    className="mt-1 w-full rounded-sm border border-[#E6D6BC] bg-[#F2E8D8]/50 px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#858A53]">
+                  Review Quote
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  value={editingReview.body}
+                  onChange={(e) =>
+                    setEditingReview({ ...editingReview, body: e.target.value })
+                  }
+                  className="mt-1 w-full rounded-sm border border-[#E6D6BC] bg-[#F2E8D8]/50 px-3 py-2 text-sm"
+                />
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <AdminImageButton
+                  label="Optional Photo"
+                  onUploaded={(url) =>
+                    setEditingReview({
+                      ...editingReview,
+                      featuredPhoto: url,
+                      hasHeart: true,
+                    })
+                  }
+                />
+                <button
+                  type="submit"
+                  className="rounded-md bg-[#42452C] px-5 py-2 font-serif-luxury text-xs text-[#FAF5EB] hover:bg-[#A46B43]"
+                >
+                  Save Review
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      )}
     </section>
   );
 }

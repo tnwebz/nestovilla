@@ -2,31 +2,38 @@
 
 import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Pencil, Trash2 } from "lucide-react";
 import {
   buildDirectionsUrl,
   type AttractionItem,
 } from "@/config/attractions";
+import { useCms } from "@/context/CmsContext";
+import { AdminImageButton } from "@/components/admin/AdminControls";
 
 interface AttractionCardProps {
   attraction: AttractionItem;
   className?: string;
   compactMobile?: boolean;
   index?: number;
+  onEdit?: (attraction: AttractionItem) => void;
+  onDelete?: (id: string) => void;
+  onImageUploaded?: (id: string, url: string) => void;
 }
 
 /**
  * Reusable Bento Attraction Card
- * - Full-bleed photograph with smooth zoom on hover
- * - Floating lift & gradient overlay transition
- * - Cream editorial typography + functional Google Maps Get Directions CTA
+ * Supports on-page Admin edit, Cloudinary photo upload, and delete.
  */
 export function AttractionCard({
   attraction,
   className = "",
   compactMobile = false,
   index = 0,
+  onEdit,
+  onDelete,
+  onImageUploaded,
 }: AttractionCardProps) {
+  const { isAdmin } = useCms();
   const reduced = useReducedMotion();
   const directionsUrl = buildDirectionsUrl(attraction.destination);
 
@@ -38,10 +45,46 @@ export function AttractionCard({
       transition={
         reduced
           ? { duration: 0 }
-          : { duration: 0.6, delay: Math.min(index * 0.08, 0.35), ease: [0.22, 1, 0.36, 1] }
+          : {
+              duration: 0.6,
+              delay: Math.min(index * 0.08, 0.35),
+              ease: [0.22, 1, 0.36, 1],
+            }
       }
       className={`group relative overflow-hidden rounded-2xl bg-[#352D25] shadow-[0_14px_34px_rgba(53,45,37,0.16)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:shadow-[0_24px_48px_rgba(53,45,37,0.24)] ${className}`}
     >
+      {/* Admin Floating Controls */}
+      {isAdmin && (
+        <div className="absolute right-3 top-3 z-30 flex items-center gap-1.5">
+          {onImageUploaded && (
+            <AdminImageButton
+              label="Photo"
+              onUploaded={(url) => onImageUploaded(attraction.id, url)}
+            />
+          )}
+          {onEdit && (
+            <button
+              type="button"
+              aria-label={`Edit ${attraction.name}`}
+              onClick={() => onEdit(attraction)}
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FAF5EB] text-[#352D25] shadow-md hover:bg-[#42452C] hover:text-[#FAF5EB]"
+            >
+              <Pencil className="h-3 w-3" />
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              aria-label={`Delete ${attraction.name}`}
+              onClick={() => onDelete(attraction.id)}
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-red-600/90 text-white shadow-md hover:bg-red-700"
+            >
+              <Trash2 className="h-3 w-3" />
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Full-bleed attraction photograph */}
       <img
         src={attraction.image}
@@ -50,7 +93,7 @@ export function AttractionCard({
         className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
       />
 
-      {/* Subtle dark gradient overlay for crisp cream text readability */}
+      {/* Subtle dark gradient overlay */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#211B15]/90 via-[#211B15]/35 to-transparent transition-opacity duration-500 group-hover:from-[#211B15]/95"
