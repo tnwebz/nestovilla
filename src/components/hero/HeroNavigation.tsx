@@ -256,15 +256,15 @@ export function HeroNavigation({ onBookNowClick }: HeroNavigationProps) {
                 </button>
               )}
 
-              <button
-                type="button"
-                onClick={onBookNowClick}
+              <Link
+                href="/#contact"
+                onClick={() => setActiveNav("Contact")}
                 className="inline-flex items-center gap-2 rounded-md bg-[#42452C] px-5 py-2.5 font-serif-luxury text-xs font-medium tracking-[0.06em] text-[#FAF5EB] shadow-[0_6px_14px_rgba(66,69,44,0.22)] transition-all duration-300 hover:bg-[#A46B43] lg:text-sm"
               >
                 <Calendar className="h-4 w-4 stroke-[1.5]" aria-hidden="true" />
                 <span>Book Your Stay</span>
                 <ArrowUpRight className="h-4 w-4 stroke-[1.5]" aria-hidden="true" />
-              </button>
+              </Link>
             </div>
 
             {/* ================= MOBILE RIGHT: LEADS (ADMIN) + COMPACT BOOK BUTTON ================= */}
@@ -284,14 +284,14 @@ export function HeroNavigation({ onBookNowClick }: HeroNavigationProps) {
                   )}
                 </button>
               )}
-              <button
-                type="button"
-                onClick={onBookNowClick}
+              <Link
+                href="/#contact"
+                onClick={() => setActiveNav("Contact")}
                 className="inline-flex items-center gap-1.5 rounded-md bg-[#42452C] px-3 py-1.5 font-serif-luxury text-[11px] tracking-[0.06em] text-[#FAF5EB] transition-colors hover:bg-[#A46B43]"
               >
                 <span>Book Stay</span>
                 <ArrowUpRight className="h-3 w-3 stroke-[1.4]" aria-hidden="true" />
-              </button>
+              </Link>
             </div>
           </div>
         </div>
