@@ -21,7 +21,7 @@ export function SignatureLogo({
   const titleClasses =
     size === "sm"
       ? "text-lg sm:text-xl tracking-[0.22em]"
-      : "text-4xl sm:text-5xl md:text-6xl tracking-[0.22em] drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)]";
+      : "text-[2.15rem] tracking-[0.14em] sm:text-6xl sm:tracking-[0.2em] md:text-7xl lg:text-8xl drop-shadow-[0_4px_20px_rgba(0,0,0,0.65)]";
 
   return (
     <div
@@ -35,7 +35,7 @@ export function SignatureLogo({
       </span>
 
       {size === "lg" && (
-        <span className="mt-2.5 font-serif-luxury text-xs italic tracking-[0.24em] opacity-90 drop-shadow-[0_1px_8px_rgba(0,0,0,0.45)] sm:text-sm">
+        <span className="mt-3 font-serif-luxury text-base font-medium italic tracking-[0.22em] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] sm:text-lg md:text-xl">
           embrace our warmth
         </span>
       )}

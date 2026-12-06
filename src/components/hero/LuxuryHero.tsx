@@ -520,7 +520,7 @@ export function LuxuryHero() {
 
         {/* Subtle scrim solely to preserve white signature legibility */}
         <div
-          className="pointer-events-none absolute inset-0 bg-black/[0.14]"
+          className="pointer-events-none absolute inset-0 bg-black/[0.22]"
           aria-hidden="true"
         />
 
@@ -549,7 +549,7 @@ export function LuxuryHero() {
           <button
             type="button"
             onClick={handleScrollToEditorial}
-            className="pointer-events-auto mt-6 text-[10px] font-light uppercase leading-[1.9] tracking-[0.28em] text-white/90 transition-opacity duration-300 hover:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white sm:text-[11px]"
+            className="pointer-events-auto mt-7 text-xs font-medium uppercase leading-[1.85] tracking-[0.24em] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)] transition-opacity duration-300 hover:opacity-90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white sm:text-sm md:text-base"
           >
             SCROLL DOWN
             <br />

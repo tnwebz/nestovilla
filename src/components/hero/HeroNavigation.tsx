@@ -77,7 +77,7 @@ export function HeroNavigation({ onBookNowClick }: HeroNavigationProps) {
         aria-label="Primary navigation"
         className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-2.5 sm:px-6 sm:pt-3"
       >
-        <div className="pointer-events-auto relative mx-auto w-full max-w-5xl">
+        <div className="pointer-events-auto relative mx-auto w-full max-w-6xl xl:max-w-7xl">
           {/* Angled masking tape strip holding the torn-paper navbar */}
           <div
             aria-hidden="true"
@@ -93,7 +93,7 @@ export function HeroNavigation({ onBookNowClick }: HeroNavigationProps) {
             src="/images/pattern (1).png"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute -left-4 -top-3 z-30 hidden h-16 w-16 object-contain mix-blend-multiply sm:block"
+            className="pointer-events-none absolute -left-4 -top-3 z-30 hidden h-16 w-16 object-contain mix-blend-multiply sm:block lg:-left-5 lg:-top-4 lg:h-20 lg:w-20"
           />
 
           {/* Top-right vintage palm illustration */}
@@ -101,12 +101,12 @@ export function HeroNavigation({ onBookNowClick }: HeroNavigationProps) {
             src="/images/pattern (2).png"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute -right-3 -top-3 z-30 hidden h-16 w-14 -rotate-[12deg] object-contain opacity-75 mix-blend-multiply sm:block"
+            className="pointer-events-none absolute -right-3 -top-3 z-30 hidden h-16 w-14 -rotate-[12deg] object-contain opacity-75 mix-blend-multiply sm:block lg:-right-4 lg:-top-4 lg:h-20 lg:w-16"
           />
 
           {/* Torn-paper ribbon container */}
           <div
-            className="stationery-card relative flex items-center justify-between px-4 py-2 text-[#352D25] shadow-[0_12px_30px_rgba(53,45,37,0.14)] sm:px-7 lg:justify-center lg:gap-8 lg:px-8"
+            className="stationery-card relative flex items-center justify-between px-4 py-2.5 text-[#352D25] shadow-[0_12px_30px_rgba(53,45,37,0.14)] sm:px-7 lg:justify-center lg:gap-9 lg:px-10 lg:py-3.5"
             style={{
               clipPath:
                 "polygon(0% 4%, 8% 0%, 18% 5%, 30% 1%, 44% 5%, 58% 0%, 72% 4%, 86% 1%, 96% 5%, 100% 2%, 99.6% 52%, 100% 95%, 91% 99%, 78% 95%, 64% 99%, 49% 95%, 35% 100%, 20% 95%, 8% 99%, 0% 95%, 0.4% 48%)",
@@ -129,7 +129,7 @@ export function HeroNavigation({ onBookNowClick }: HeroNavigationProps) {
             {/* ================= DESKTOP LEFT LINKS ================= */}
             <nav
               aria-label="Primary left navigation"
-              className="hidden items-center gap-6 lg:flex"
+              className="hidden items-center gap-6 lg:flex xl:gap-7"
             >
               {leftLinks.map((item) => {
                 const isActive = activeNav === item.label;
@@ -138,7 +138,7 @@ export function HeroNavigation({ onBookNowClick }: HeroNavigationProps) {
                     key={item.label}
                     href={item.href}
                     onClick={() => setActiveNav(item.label)}
-                    className={`px-3.5 py-1 font-serif-luxury text-sm tracking-[0.04em] transition-all duration-300 ${
+                    className={`px-4 py-1.5 font-serif-luxury text-sm font-medium tracking-[0.04em] transition-all duration-300 lg:text-base xl:text-[17px] ${
                       isActive
                         ? "rounded-md bg-[#858A53] text-[#FAF5EB] shadow-[0_3px_10px_rgba(66,69,44,0.2)]"
                         : "text-[#352D25] hover:text-[#A46B43]"
@@ -159,7 +159,7 @@ export function HeroNavigation({ onBookNowClick }: HeroNavigationProps) {
                   type="button"
                   onClick={() => setSpacesOpen((prev) => !prev)}
                   aria-expanded={spacesOpen}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 font-serif-luxury text-sm tracking-[0.04em] transition-colors ${
+                  className={`inline-flex items-center gap-1 px-3 py-1.5 font-serif-luxury text-sm font-medium tracking-[0.04em] transition-colors lg:text-base xl:text-[17px] ${
                     activeNav === "The Spaces"
                       ? "rounded-md bg-[#858A53] text-[#FAF5EB]"
                       : "text-[#352D25] hover:text-[#A46B43]"
@@ -209,15 +209,15 @@ export function HeroNavigation({ onBookNowClick }: HeroNavigationProps) {
               <img
                 src="/images/logo.png"
                 alt="Nestovilla — Embrace our warmth"
-                className="h-11 w-11 object-contain sm:h-12 sm:w-12"
+                className="h-12 w-12 object-contain sm:h-14 sm:w-14 lg:h-[72px] lg:w-[72px]"
               />
             </Link>
 
             {/* ================= DESKTOP RIGHT LINKS & CTA ================= */}
-            <div className="hidden items-center gap-6 lg:flex">
+            <div className="hidden items-center gap-6 lg:flex xl:gap-7">
               <nav
                 aria-label="Primary right navigation"
-                className="flex items-center gap-6"
+                className="flex items-center gap-6 xl:gap-7"
               >
                 {rightLinks.map((item) => {
                   const isActive = activeNav === item.label;
@@ -226,7 +226,7 @@ export function HeroNavigation({ onBookNowClick }: HeroNavigationProps) {
                       key={item.label}
                       href={item.href}
                       onClick={() => setActiveNav(item.label)}
-                      className={`px-3 py-1 font-serif-luxury text-sm tracking-[0.04em] transition-all duration-300 ${
+                      className={`px-3.5 py-1.5 font-serif-luxury text-sm font-medium tracking-[0.04em] transition-all duration-300 lg:text-base xl:text-[17px] ${
                         isActive
                           ? "rounded-md bg-[#858A53] text-[#FAF5EB] shadow-[0_3px_10px_rgba(66,69,44,0.2)]"
                           : "text-[#352D25] hover:text-[#A46B43]"
@@ -259,11 +259,11 @@ export function HeroNavigation({ onBookNowClick }: HeroNavigationProps) {
               <button
                 type="button"
                 onClick={onBookNowClick}
-                className="inline-flex items-center gap-2 rounded-md bg-[#42452C] px-4 py-2 font-serif-luxury text-xs tracking-[0.06em] text-[#FAF5EB] shadow-[0_6px_14px_rgba(66,69,44,0.22)] transition-all duration-300 hover:bg-[#A46B43]"
+                className="inline-flex items-center gap-2 rounded-md bg-[#42452C] px-5 py-2.5 font-serif-luxury text-xs font-medium tracking-[0.06em] text-[#FAF5EB] shadow-[0_6px_14px_rgba(66,69,44,0.22)] transition-all duration-300 hover:bg-[#A46B43] lg:text-sm"
               >
-                <Calendar className="h-3.5 w-3.5 stroke-[1.4]" aria-hidden="true" />
+                <Calendar className="h-4 w-4 stroke-[1.5]" aria-hidden="true" />
                 <span>Book Your Stay</span>
-                <ArrowUpRight className="h-3.5 w-3.5 stroke-[1.4]" aria-hidden="true" />
+                <ArrowUpRight className="h-4 w-4 stroke-[1.5]" aria-hidden="true" />
               </button>
             </div>
 
