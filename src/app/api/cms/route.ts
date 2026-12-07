@@ -1,56 +1,42 @@
-import fs from "node:fs/promises";
-import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
-import { CLOUDINARY_CONFIG } from "@/lib/cloudinary";
+import { CLOUDINARY_CONFIG, getCloudinaryBasicAuth } from "@/lib/cloudinary";
 import { DEFAULT_SITE_CONTENT } from "@/config/defaultContent";
 import type { SiteContent } from "@/types/cms";
 
-interface CmsPointer {
-  url: string;
-  version?: number;
-  updatedAt?: string;
-}
+const CMS_PREFIX = "nestovilla_cms_revs_v1";
 
-const POINTER_PATH = path.join(process.cwd(), ".nestovilla-cms-pointer.json");
-let memoryPointer: CmsPointer | null = null;
-
-async function readPointer(): Promise<CmsPointer | null> {
-  if (memoryPointer?.url) return memoryPointer;
-  try {
-    const raw = await fs.readFile(POINTER_PATH, "utf8");
-    const parsed = JSON.parse(raw) as CmsPointer;
-    if (parsed?.url) {
-      memoryPointer = parsed;
-      return parsed;
+async function searchCmsRevCount(): Promise<number> {
+  const res = await fetch(
+    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/resources/search`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${getCloudinaryBasicAuth()}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        expression: `resource_type:raw AND public_id:${CMS_PREFIX}/*`,
+      }),
+      cache: "no-store",
     }
-  } catch {
-    // Pointer file not created yet
-  }
-  return null;
-}
-
-async function writePointer(pointer: CmsPointer): Promise<void> {
-  memoryPointer = pointer;
-  try {
-    await fs.writeFile(POINTER_PATH, JSON.stringify(pointer, null, 2), "utf8");
-  } catch {
-    // Ignore read-only filesystem errors in serverless environments
-  }
+  );
+  if (!res.ok) return 0;
+  const data = await res.json();
+  return typeof data?.total_count === "number" ? data.total_count : 0;
 }
 
 export async function GET() {
   try {
-    const pointer = await readPointer();
-    if (!pointer?.url) {
+    const revCount = await searchCmsRevCount();
+    if (revCount === 0) {
       return NextResponse.json({
         content: DEFAULT_SITE_CONTENT,
         source: "default",
       });
     }
 
-    const jsonRes = await fetch(pointer.url, {
-      cache: "no-store",
-    });
+    const url = `https://res.cloudinary.com/${CLOUDINARY_CONFIG.cloudName}/raw/upload/${CMS_PREFIX}/rev_${revCount}.json`;
+    const jsonRes = await fetch(url, { cache: "no-store" });
     if (!jsonRes.ok) {
       return NextResponse.json({
         content: DEFAULT_SITE_CONTENT,
@@ -84,8 +70,8 @@ export async function GET() {
     return NextResponse.json({
       content: merged,
       source: "cloudinary",
-      url: pointer.url,
-      version: pointer.version,
+      url,
+      version: revCount,
     });
   } catch {
     return NextResponse.json({
@@ -115,44 +101,48 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const publicId = `nestovilla_cms_site_content_${Date.now()}.json`;
-
+    let slot = (await searchCmsRevCount()) + 1;
     const jsonBlob = new Blob([JSON.stringify(content, null, 2)], {
       type: "application/json",
     });
 
-    const uploadBody = new FormData();
-    uploadBody.append("file", jsonBlob, "site-content.json");
-    uploadBody.append("upload_preset", CLOUDINARY_CONFIG.uploadPreset);
-    uploadBody.append("public_id", publicId);
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const publicId = `${CMS_PREFIX}/rev_${slot}.json`;
+      const uploadBody = new FormData();
+      uploadBody.append("file", jsonBlob, `rev_${slot}.json`);
+      uploadBody.append("upload_preset", CLOUDINARY_CONFIG.uploadPreset);
+      uploadBody.append("public_id", publicId);
 
-    const res = await fetch(
-      `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/raw/upload`,
-      {
-        method: "POST",
-        body: uploadBody,
-      }
-    );
-
-    const data = await res.json();
-    if (!res.ok) {
-      return NextResponse.json(
-        { error: data?.error?.message || "Failed to save CMS to Cloudinary." },
-        { status: res.status }
+      const res = await fetch(
+        `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/raw/upload`,
+        {
+          method: "POST",
+          body: uploadBody,
+        }
       );
+
+      const data = await res.json();
+      if (!res.ok) {
+        return NextResponse.json(
+          { error: data?.error?.message || "Failed to save CMS to Cloudinary." },
+          { status: res.status }
+        );
+      }
+
+      if (!data?.existing) {
+        return NextResponse.json({
+          ok: true,
+          url: data.secure_url,
+          version: slot,
+        });
+      }
+      slot += 1;
     }
 
-    await writePointer({
-      url: data.secure_url,
-      version: data.version,
-      updatedAt: new Date().toISOString(),
-    });
-
-    return NextResponse.json({
-      ok: true,
-      url: data.secure_url,
-      version: data.version,
-    });
+    return NextResponse.json(
+      { error: "Could not allocate unique CMS revision slot." },
+      { status: 500 }
+    );
   } catch (err) {
     return NextResponse.json(
       {

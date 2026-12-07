@@ -104,11 +104,13 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
     [adminPassword]
   );
 
-  const openLeadsModal = useCallback(() => {
+  const openLeadsModal = useCallback(async () => {
     setLeadsModalOpen(true);
-    refreshLeads();
-    markLeadsRead();
-  }, [refreshLeads, markLeadsRead]);
+    await refreshLeads();
+    if (leads.some((l) => l.unread)) {
+      await markLeadsRead();
+    }
+  }, [leads, refreshLeads, markLeadsRead]);
 
   const closeLeadsModal = useCallback(() => {
     setLeadsModalOpen(false);

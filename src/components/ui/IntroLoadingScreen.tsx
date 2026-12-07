@@ -18,6 +18,7 @@ export function IntroLoadingScreen() {
     pathname === "/" ? "playing" : "done"
   );
   const [videoSrc, setVideoSrc] = useState<string | null>(null);
+  const [videoReady, setVideoReady] = useState(false);
 
   const startFadeOut = () => {
     if (typeof window !== "undefined") {
@@ -108,10 +109,29 @@ export function IntroLoadingScreen() {
   return (
     <div
       aria-label="Nestovilla intro"
-      className={`fixed inset-0 z-[100] flex h-[100dvh] w-full items-center justify-center bg-[#352D25] transition-opacity duration-700 ease-out ${
+      className={`fixed inset-0 z-[100] flex h-[100dvh] w-full items-center justify-center bg-[#F2E8D8] transition-opacity duration-700 ease-out ${
         phase === "fading" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
+      {/* Warm luxury crest placeholder shown until the intro video's first frame plays */}
+      <div
+        className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center transition-opacity duration-500 ${
+          videoReady ? "opacity-0" : "opacity-100"
+        }`}
+      >
+        <img
+          src="/images/logo.png"
+          alt="Nestovilla"
+          className="h-24 w-24 animate-pulse object-contain sm:h-28 sm:w-28"
+        />
+        <span className="mt-3 font-serif-luxury text-lg uppercase tracking-[0.26em] text-[#42452C] sm:text-xl">
+          Nestovilla
+        </span>
+        <span className="mt-1 font-serif-luxury text-xs italic tracking-[0.2em] text-[#858A53]">
+          embrace our warmth
+        </span>
+      </div>
+
       {videoSrc && (
         <video
           ref={videoRef}
@@ -120,9 +140,13 @@ export function IntroLoadingScreen() {
           muted
           playsInline
           preload="auto"
+          onPlaying={() => setVideoReady(true)}
+          onLoadedData={() => setVideoReady(true)}
           onEnded={startFadeOut}
           onError={startFadeOut}
-          className="h-full w-full object-cover"
+          className={`relative z-10 h-full w-full object-cover transition-opacity duration-300 ${
+            videoReady ? "opacity-100" : "opacity-0"
+          }`}
         />
       )}
     </div>
