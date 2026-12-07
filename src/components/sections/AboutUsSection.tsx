@@ -337,11 +337,11 @@ export function AboutUsSection() {
           {/* Lower-left ECR Chennai location stamp */}
           <EcrLocationStamp className="absolute bottom-[13%] left-[1%] z-40 -rotate-[7deg] sm:bottom-[15%] sm:left-[2%]" />
 
-          {/* Nestovilla crest logo near lower-left of lounge photo */}
+          {/* Nestovilla crest logo centered below the collage */}
           <img
             src="/images/logo.png"
             alt="Nestovilla Crest"
-            className="pointer-events-none absolute bottom-[0%] left-[15%] z-50 h-28 w-28 object-contain mix-blend-multiply sm:bottom-[1%] sm:left-[17%] sm:h-32 sm:w-32"
+            className="pointer-events-none absolute -bottom-10 left-1/2 z-50 h-24 w-24 -translate-x-1/2 object-contain mix-blend-multiply sm:-bottom-8 sm:h-28 sm:w-28"
           />
         </div>
 
