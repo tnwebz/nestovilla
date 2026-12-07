@@ -49,6 +49,8 @@ export function LuxuryHero() {
     return () => observer.disconnect();
   }, []);
 
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
   const handleScrollToEditorial = () => {
     window.scrollTo({
       top: Math.max(window.scrollY + 1500, 1500),
@@ -471,6 +473,16 @@ export function LuxuryHero() {
 
   const activePlayback = isInViewport;
 
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (!isInViewport || isMuted) {
+      audio.pause();
+    } else {
+      audio.play().catch(() => {});
+    }
+  }, [isInViewport, isMuted]);
+
   return (
     <section
       id="top"
@@ -488,6 +500,7 @@ export function LuxuryHero() {
       <EditorialComposition isVisible={activePlayback} />
 
       {/* Main Cinematic Video Layer (Scenes A, B, D, E) */}
+      <audio ref={audioRef} src="/images/audio.mp3" loop preload="auto" />
       <div
         data-gsap="main-video-frame"
         className="will-change-clip absolute inset-0 z-20 overflow-hidden bg-[#FAF9F7]"
@@ -497,7 +510,7 @@ export function LuxuryHero() {
           <CinematicVideo
             asset={VILLA_VIDEOS.aerial}
             isActive={activePlayback}
-            isMuted={isMuted}
+            isMuted={true}
             priority
           />
         </div>
@@ -505,7 +518,7 @@ export function LuxuryHero() {
           <CinematicVideo
             asset={VILLA_VIDEOS.poolside}
             isActive={activePlayback}
-            isMuted={isMuted}
+            isMuted={true}
             priority
           />
         </div>
@@ -513,7 +526,7 @@ export function LuxuryHero() {
           <CinematicVideo
             asset={VILLA_VIDEOS.suite}
             isActive={activePlayback}
-            isMuted={isMuted}
+            isMuted={true}
             priority
           />
         </div>
@@ -527,7 +540,20 @@ export function LuxuryHero() {
         {/* Top-right Audio Mute / Unmute toggle */}
         <button
           type="button"
-          onClick={() => setIsMuted((prev) => !prev)}
+          onClick={() => {
+            setIsMuted((prev) => {
+              const nextMuted = !prev;
+              const audio = audioRef.current;
+              if (audio) {
+                if (nextMuted) {
+                  audio.pause();
+                } else {
+                  audio.play().catch(() => {});
+                }
+              }
+              return nextMuted;
+            });
+          }}
           aria-label={isMuted ? "Unmute hero video audio" : "Mute hero video audio"}
           className="pointer-events-auto absolute right-5 top-20 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-white/55 bg-black/25 text-white backdrop-blur-[2px] transition-all duration-300 hover:scale-105 hover:bg-black/45 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white sm:right-8 sm:top-24"
         >
